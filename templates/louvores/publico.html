@@ -1,0 +1,17 @@
+{% load static %}<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false, "allowScriptTags": false}'>
+  <title>Letra Viva · acompanhe a letra</title>
+  <link rel="stylesheet" href="{% static 'css/publico.css' %}">
+</head>
+<body class="publico">
+  <main class="publico-palco" aria-live="polite">
+    {% include "louvores/_letra_publica.html" %}
+  </main>
+  <script src="{% static 'vendor/htmx/htmx.min.js' %}"></script>
+</body>
+</html>

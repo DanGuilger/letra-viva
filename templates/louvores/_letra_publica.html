@@ -1,0 +1,12 @@
+<div id="letra" class="letra-publica"{% if not encontro.encerrado %} hx-get="{% url 'publico_letra' encontro.codigo_publico %}" hx-trigger="every 2s" hx-swap="outerHTML" hx-vals='{"v": "{{ versao }}"}'{% endif %}>
+{% if encontro.encerrado %}
+  <p class="letra-aviso">Encontro encerrado</p>
+  <p class="letra-legenda">Obrigado por cantar com a gente.</p>
+{% elif ativo %}
+  <p class="letra-texto">{{ letra_publica|linebreaksbr }}</p>
+  <p class="letra-legenda">{{ louvor.titulo }} · Parte {{ numero_parte }} de {{ total_partes }}</p>
+{% else %}
+  <p class="letra-aviso">Aguardando o início do encontro</p>
+  <p class="letra-legenda">A letra aparece aqui automaticamente.</p>
+{% endif %}
+</div>

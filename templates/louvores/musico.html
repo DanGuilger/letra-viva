@@ -27,7 +27,11 @@
           <h2 class="h3 mb-1" id="titulo-louvor">{{ louvor.titulo }}</h2>
           <p class="musico-posicao">Louvor {{ numero_louvor }} de {{ total_louvores }} · <strong>Parte {{ numero_parte }} de {{ total_partes }}</strong></p>
         </div>
-        {% block qrcode %}{% endblock %}
+        <figure class="qrcode">
+          <img src="{% url 'encontro_qrcode' encontro.pk %}" width="120" height="120"
+               alt="QR Code que abre a letra deste encontro no celular">
+          <figcaption>Acompanhe a letra no celular</figcaption>
+        </figure>
       </div>
 
       <div class="cifrado" aria-label="Letra com cifras da parte atual">
@@ -85,6 +89,10 @@
       <p class="previa-parte">{{ letra_publica|linebreaksbr }}</p>
       <p class="previa-legenda">{{ louvor.titulo }} · Parte {{ numero_parte }} de {{ total_partes }}</p>
     </div>
+    <p class="texto-apoio small mt-2">
+      A letra muda no telão e no celular quando você clica em "Próximo". Sem cifras e sem login, pelo link
+      <a href="{% url 'publico' encontro.codigo_publico %}" target="_blank" rel="noopener">{{ request.get_host }}{% url 'publico' encontro.codigo_publico %}</a>.
+    </p>
   </div>
   {% endif %}
 </div>

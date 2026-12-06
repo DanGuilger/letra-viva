@@ -1,7 +1,7 @@
 from django.contrib.auth.views import LogoutView
 from django.urls import path
 
-from .views import auth, encontros, exibicao, louvores, painel
+from .views import auth, encontros, exibicao, louvores, painel, publico
 
 urlpatterns = [
     path("", painel.painel, name="painel"),
@@ -24,4 +24,8 @@ urlpatterns = [
     path("encontros/<int:pk>/avancar/", exibicao.encontro_avancar, name="encontro_avancar"),
     path("encontros/<int:pk>/voltar/", exibicao.encontro_voltar, name="encontro_voltar"),
     path("encontros/<int:pk>/encerrar/", exibicao.encontro_encerrar, name="encontro_encerrar"),
+    path("encontros/<int:pk>/qrcode.png", publico.encontro_qrcode, name="encontro_qrcode"),
+    # Modo público (sem login)
+    path("p/<str:codigo>/", publico.publico, name="publico"),
+    path("p/<str:codigo>/letra/", publico.publico_letra, name="publico_letra"),
 ]
