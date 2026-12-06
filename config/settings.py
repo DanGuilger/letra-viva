@@ -137,9 +137,19 @@ LOGOUT_REDIRECT_URL = "entrar"
 LOGIN_MAX_TENTATIVAS = 5
 LOGIN_BLOQUEIO_SEGUNDOS = 15 * 60
 
-# O contador de tentativas usa o cache. Com vários processos (gunicorn),
-# use um cache compartilhado: CACHE_BACKEND=db e `manage.py createcachetable`.
-if os.environ.get("CACHE_BACKEND", "").lower() == "db":
+# O contador de tentativas de login usa o cache. Em produção há vários
+# processos do Gunicorn, e um cache em memória daria a cada um o próprio
+# contador (força bruta distribuída escaparia do bloqueio). Por isso, com
+# DEBUG=False o padrão é o cache em banco, compartilhado entre os processos
+# (exige `manage.py createcachetable`). O cache em memória fica para
+# desenvolvimento ou quando CACHE_BACKEND=locmem é definido explicitamente.
+CACHE_BACKEND = os.environ.get("CACHE_BACKEND", "").strip().lower() or (
+    "locmem" if DEBUG else "db"
+)
+if CACHE_BACKEND not in {"db", "locmem"}:
+    raise ImproperlyConfigured("CACHE_BACKEND deve ser 'db' ou 'locmem'.")
+
+if CACHE_BACKEND == "db":
     CACHES = {
         "default": {
             "BACKEND": "django.core.cache.backends.db.DatabaseCache",

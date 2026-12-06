@@ -1,9 +1,14 @@
 """Segurança: views protegidas, CSRF, XSS e autenticação com bloqueio."""
 
 import datetime
+import os
+import runpy
 from pathlib import Path
+from unittest import mock
 
 from django.conf import settings
+from django.core.exceptions import ImproperlyConfigured
+from django.test import TestCase
 from django.urls import reverse
 
 from louvores import servicos
@@ -135,3 +140,37 @@ class AutenticacaoTests(BaseTestCase):
     def test_csp_presente(self):
         resposta = self.client.get(reverse("entrar"))
         self.assertIn("default-src 'self'", resposta.headers["Content-Security-Policy"])
+
+
+class CacheProducaoTests(TestCase):
+    """O bloqueio de login precisa de um cache compartilhado entre os processos."""
+
+    def carregar_settings(self, **ambiente):
+        """Executa config/settings.py com o ambiente dado, sem ler o .env local."""
+        caminho = Path(settings.BASE_DIR) / "config" / "settings.py"
+        base = {"SECRET_KEY": "chave-de-teste", "ALLOWED_HOSTS": "exemplo.org"}
+        with mock.patch.dict(os.environ, {**base, **ambiente}, clear=True), \
+                mock.patch("dotenv.load_dotenv"):
+            return runpy.run_path(str(caminho))
+
+    def test_producao_sem_cache_backend_usa_database_cache(self):
+        config = self.carregar_settings(DEBUG="False")
+        cache_padrao = config["CACHES"]["default"]
+        self.assertEqual(cache_padrao["BACKEND"], "django.core.cache.backends.db.DatabaseCache")
+        self.assertEqual(cache_padrao["LOCATION"], "letraviva_cache")
+
+    def test_desenvolvimento_usa_cache_em_memoria(self):
+        config = self.carregar_settings(DEBUG="True")
+        self.assertEqual(
+            config["CACHES"]["default"]["BACKEND"], "django.core.cache.backends.locmem.LocMemCache"
+        )
+
+    def test_producao_com_locmem_explicito(self):
+        config = self.carregar_settings(DEBUG="False", CACHE_BACKEND="locmem")
+        self.assertEqual(
+            config["CACHES"]["default"]["BACKEND"], "django.core.cache.backends.locmem.LocMemCache"
+        )
+
+    def test_cache_backend_invalido_e_recusado(self):
+        with self.assertRaises(ImproperlyConfigured):
+            self.carregar_settings(DEBUG="False", CACHE_BACKEND="redis")

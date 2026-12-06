@@ -165,7 +165,7 @@ Como o comando lê o PDF:
 python manage.py test
 ```
 
-São 61 testes que cobrem: remoção de cifras e divisão em partes, título duplicado, ordem única por encontro, `avancar()`/`voltar()` nos limites, todas as views protegidas, POST sem CSRF, modo público sem login e sem `[`, XSS escapado nos dois modos, busca com `' OR 1=1 --`, bloqueio de login, importação do PDF, duplicação de sequência, acessibilidade dos formulários e o seed.
+São 65 testes, organizados no pacote `louvores/tests/` com um módulo por camada (`test_cifras`, `test_seguranca`, `test_louvores`, `test_encontros`, `test_acessibilidade` e `test_seed`) e uma base comum em `base.py`. Eles cobrem: remoção de cifras e divisão em partes, título duplicado, ordem única por encontro, `avancar()`/`voltar()` nos limites, todas as views protegidas, POST sem CSRF, modo público sem login e sem `[`, XSS escapado nos dois modos, busca com `' OR 1=1 --`, bloqueio de login e o cache compartilhado em produção, importação do PDF, duplicação de sequência, acessibilidade dos formulários e o seed.
 
 Para conferir a configuração de produção:
 
@@ -179,7 +179,7 @@ O único aviso restante é o `security.W021` (HSTS preload). É uma escolha opci
 
 - **Autenticação:** só o grupo de música tem conta (`django.contrib.auth`, senhas com PBKDF2). Todas as views exigem login (`LoginRequiredMiddleware`), exceto o login e o modo público.
 - **Validadores de senha** do Django ativos, com mínimo de 8 caracteres.
-- **Bloqueio de login:** após 5 tentativas erradas, bloqueio de 15 minutos por usuário **e** por IP, usando o cache do Django. A mensagem de erro é genérica ("Usuário ou senha inválidos.") e não revela se o usuário existe. Com vários processos do Gunicorn, use um cache compartilhado: `CACHE_BACKEND=db` e `python manage.py createcachetable`.
+- **Bloqueio de login:** após 5 tentativas erradas, bloqueio de 15 minutos por usuário **e** por IP, usando o cache do Django. A mensagem de erro é genérica ("Usuário ou senha inválidos.") e não revela se o usuário existe. Em produção (`DEBUG=False`) o padrão é o cache em banco (`DatabaseCache`, tabela `letraviva_cache`), compartilhado entre os processos do Gunicorn, para que tentativas distribuídas entre eles também sejam contadas. O cache em memória fica para desenvolvimento ou quando `CACHE_BACKEND=locmem` é definido explicitamente.
 - **Sessão:** expira após 8h de inatividade (`SESSION_COOKIE_AGE` e `SESSION_SAVE_EVERY_REQUEST`). O logout é por POST e invalida a sessão.
 - **OWASP:**
   - só ORM, sem SQL bruto;
@@ -191,15 +191,18 @@ O único aviso restante é o `security.W021` (HSTS preload). É uma escolha opci
 - **Produção (`DEBUG=False`):** `ALLOWED_HOSTS` por variável de ambiente, `SECURE_SSL_REDIRECT`, HSTS, cookies `Secure`, `HttpOnly` e `SameSite=Lax`.
 - **Segredos:** o `.env` está no `.gitignore`; o repositório só tem o `.env.example`.
 
-Variáveis de ambiente: `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `DATABASE_URL`, além das opcionais `CACHE_BACKEND`, `SECURE_HSTS_SECONDS`, `SECURE_HSTS_PRELOAD` e `BEHIND_PROXY`.
+Variáveis de ambiente: `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `DATABASE_URL`, além das opcionais `CACHE_BACKEND` (`db` ou `locmem`; padrão `db` em produção e `locmem` em desenvolvimento), `SECURE_HSTS_SECONDS`, `SECURE_HSTS_PRELOAD` e `BEHIND_PROXY`.
 
-Exemplo de comando para produção:
+Exemplo de comandos para produção:
 
 ```bash
 python manage.py collectstatic --noinput
 python manage.py migrate
+python manage.py createcachetable   # tabela do cache do bloqueio de login
 gunicorn config.wsgi --workers 3
 ```
+
+O `createcachetable` precisa rodar depois do `migrate` em toda implantação nova. Sem a tabela, o login falha em produção.
 
 ## Acessibilidade
 
