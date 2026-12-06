@@ -150,3 +150,36 @@ textarea.form-control { font-family: ui-monospace, "Cascadia Mono", Consolas, mo
 .previa-parte { margin-bottom: 1rem; }
 .previa-parte:last-child { margin-bottom: 0; }
 .previa-vazia { color: #C9D1D9; font-weight: 400; margin: 0; }
+
+/* Sequência do encontro */
+.sequencia { list-style: none; padding: 0; margin: 0; }
+.item-seq {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .7rem 0;
+  border-bottom: 1px solid var(--lv-borda);
+}
+.item-seq-numero {
+  flex: 0 0 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--lv-cabecalho);
+  color: #fff;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.item-seq-titulo { flex: 1 1 auto; font-weight: 700; }
+.item-seq-acoes { display: flex; gap: .4rem; }
+.btn-icone {
+  min-width: 48px;
+  min-height: 44px;
+  background: var(--lv-neutro);
+  border: 2px solid var(--lv-neutro);
+  color: var(--lv-texto);
+  font-weight: 700;
+}
+.btn-icone:hover { background: #D3D6E2; }
+.btn-icone:disabled { opacity: .45; }

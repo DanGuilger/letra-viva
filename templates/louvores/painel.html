@@ -11,7 +11,7 @@
     <section class="cartao h-100" aria-labelledby="titulo-repertorio">
       <h2 class="h5" id="titulo-repertorio">Repertório</h2>
       <form method="get" action="{% url 'painel' %}" role="search" class="mb-2">
-        {% block busca_campos_extras %}{% endblock %}
+        {% if encontro %}<input type="hidden" name="encontro" value="{{ encontro.pk }}">{% endif %}
         <label for="busca" class="form-label">Buscar louvor por título ou trecho</label>
         <div class="d-flex gap-2">
           <input id="busca" name="q" type="search" value="{{ termo }}" class="form-control"
@@ -30,6 +30,71 @@
         <a class="btn btn-link" href="{% url 'louvores_inativos' %}">Louvores inativos ({{ total_inativos }})</a>
         {% endif %}
       </div>
+    </section>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <section class="cartao h-100" aria-labelledby="titulo-encontro">
+      {% if encontro %}
+      <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+        <div>
+          <h2 class="h5 mb-1" id="titulo-encontro">{{ encontro }}</h2>
+          <p class="texto-apoio small mb-2">Sequência da noite · {{ itens|length }} louvor{{ itens|length|pluralize:"es" }}</p>
+        </div>
+        <a class="btn btn-secundario" href="{% url 'encontro_novo' %}">Novo encontro</a>
+      </div>
+
+      <ol class="sequencia">
+        {% for item in itens %}
+        <li class="item-seq">
+          <span class="item-seq-numero" aria-hidden="true">{{ item.ordem }}</span>
+          <span class="item-seq-titulo">{{ item.louvor.titulo }}</span>
+          <div class="item-seq-acoes">
+            <form method="post" action="{% url 'item_subir' encontro.pk item.pk %}">
+              {% csrf_token %}<input type="hidden" name="q" value="{{ termo }}">
+              <button type="submit" class="btn btn-icone" {% if forloop.first %}disabled{% endif %}>
+                <span aria-hidden="true">↑</span><span class="visually-hidden">Subir {{ item.louvor.titulo }}</span>
+              </button>
+            </form>
+            <form method="post" action="{% url 'item_descer' encontro.pk item.pk %}">
+              {% csrf_token %}<input type="hidden" name="q" value="{{ termo }}">
+              <button type="submit" class="btn btn-icone" {% if forloop.last %}disabled{% endif %}>
+                <span aria-hidden="true">↓</span><span class="visually-hidden">Descer {{ item.louvor.titulo }}</span>
+              </button>
+            </form>
+            <form method="post" action="{% url 'item_remover' encontro.pk item.pk %}">
+              {% csrf_token %}<input type="hidden" name="q" value="{{ termo }}">
+              <button type="submit" class="btn btn-icone">
+                <span aria-hidden="true">✕</span><span class="visually-hidden">Remover {{ item.louvor.titulo }} da sequência</span>
+              </button>
+            </form>
+          </div>
+        </li>
+        {% empty %}
+        <li class="item-seq texto-apoio">Nenhum louvor na sequência ainda. Use "Adicionar à sequência" no repertório.</li>
+        {% endfor %}
+      </ol>
+
+      {% block acoes_encontro %}{% endblock %}
+
+      {% if encontros|length > 1 %}
+      <form method="get" action="{% url 'painel' %}" class="trocar-encontro mt-4">
+        <label for="trocar-encontro" class="form-label">Abrir outro encontro</label>
+        <div class="d-flex gap-2">
+          <select id="trocar-encontro" name="encontro" class="form-select">
+            {% for outro in encontros %}
+            <option value="{{ outro.pk }}"{% if outro.pk == encontro.pk %} selected{% endif %}>{{ outro }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="btn btn-secundario">Abrir</button>
+        </div>
+      </form>
+      {% endif %}
+      {% else %}
+      <h2 class="h5" id="titulo-encontro">Nenhum encontro cadastrado</h2>
+      <p class="texto-apoio">Crie um encontro para montar a sequência da noite.</p>
+      <a class="btn btn-primario" href="{% url 'encontro_novo' %}">Novo encontro</a>
+      {% endif %}
     </section>
   </div>
 </div>

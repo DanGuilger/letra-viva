@@ -11,6 +11,14 @@
     </div>
     <div class="item-louvor-acoes">
       <a class="btn btn-secundario" href="{% url 'louvor_editar' louvor.pk %}">Editar<span class="visually-hidden"> {{ louvor.titulo }}</span></a>
+      {% if encontro %}
+      <form method="post" action="{% url 'item_adicionar' encontro.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="louvor" value="{{ louvor.pk }}">
+        <input type="hidden" name="q" value="{{ termo }}">
+        <button type="submit" class="btn btn-contorno">+ Adicionar à sequência<span class="visually-hidden">: {{ louvor.titulo }}</span></button>
+      </form>
+      {% endif %}
     </div>
   </li>
   {% empty %}

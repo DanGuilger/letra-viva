@@ -1,7 +1,10 @@
 """Regras de negócio que não pertencem a um único model (camada de serviço)."""
 
+from django.db import transaction
+from django.db.models import Max
+
 from .cifras import normalizar_busca
-from .models import Louvor
+from .models import ItemSequencia, Louvor
 
 
 def _texto_busca(louvor):
@@ -27,3 +30,54 @@ def titulo_em_uso(titulo, excluir_pk=None):
     alvo = (titulo or "").strip().casefold()
     titulos = Louvor.objects.exclude(pk=excluir_pk).values_list("titulo", flat=True)
     return any(t.strip().casefold() == alvo for t in titulos)
+
+
+# --- Sequência do encontro ---------------------------------------------------
+
+class SequenciaErro(Exception):
+    """Operação inválida na sequência (mensagem pronta para o usuário)."""
+
+
+def proxima_ordem(encontro):
+    maior = encontro.itens.aggregate(maior=Max("ordem"))["maior"] or 0
+    return maior + 1
+
+
+@transaction.atomic
+def adicionar_item(encontro, louvor):
+    if not louvor.ativo:
+        raise SequenciaErro("Só louvores ativos podem entrar na sequência.")
+    return ItemSequencia.objects.create(
+        encontro=encontro, louvor=louvor, ordem=proxima_ordem(encontro)
+    )
+
+
+@transaction.atomic
+def mover_item(item, direcao):
+    """Troca o item de lugar com o vizinho de cima (-1) ou de baixo (+1)."""
+    itens = list(item.encontro.itens.select_for_update().order_by("ordem"))
+    posicao = next(i for i, atual in enumerate(itens) if atual.pk == item.pk)
+    destino = posicao + direcao
+    if not 0 <= destino < len(itens):
+        return False
+    a, b = itens[posicao], itens[destino]
+    ordem_a, ordem_b = a.ordem, b.ordem
+    # Valor temporário para não violar a ordem única durante a troca.
+    a.ordem = itens[-1].ordem + 1
+    a.save(update_fields=["ordem"])
+    b.ordem = ordem_a
+    b.save(update_fields=["ordem"])
+    a.ordem = ordem_b
+    a.save(update_fields=["ordem"])
+    return True
+
+
+@transaction.atomic
+def remover_item(item):
+    """Remove o item e renumera a sequência (1, 2, 3...) sem buracos."""
+    encontro = item.encontro
+    item.delete()
+    for numero, restante in enumerate(encontro.itens.order_by("ordem"), start=1):
+        if restante.ordem != numero:
+            restante.ordem = numero
+            restante.save(update_fields=["ordem"])

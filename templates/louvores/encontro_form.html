@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block titulo %}Novo encontro{% endblock %}
+
+{% block conteudo %}
+<nav aria-label="Trilha de navegação" class="trilha">
+  <a href="{% url 'painel' %}">Painel</a> › <span aria-current="page">Novo encontro</span>
+</nav>
+<h1 class="h3 mb-1">Novo encontro</h1>
+<p class="texto-apoio mb-4">Campos com * são obrigatórios. Depois de criar, monte a sequência no painel.</p>
+
+<div class="row">
+  <div class="col-12 col-md-8 col-lg-6">
+    <div class="cartao">
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% include "louvores/_campo.html" with campo=form.data %}
+        {% include "louvores/_campo.html" with campo=form.titulo %}
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          <button type="submit" class="btn btn-primario btn-grande">Criar encontro</button>
+          <a href="{% url 'painel' %}" class="btn btn-secundario btn-grande">Cancelar</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

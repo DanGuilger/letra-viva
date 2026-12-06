@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm
 
-from .models import MENSAGEM_TITULO_DUPLICADO, Louvor
+from .models import MENSAGEM_TITULO_DUPLICADO, Encontro, Louvor
 from .servicos import titulo_em_uso
 
 MENSAGEM_LOGIN_INVALIDO = "Usuário ou senha inválidos."
@@ -59,13 +59,7 @@ class LouvorForm(forms.ModelForm):
             # No cadastro o louvor nasce ativo e sem marcação de revisão.
             del self.fields["ativo"]
             del self.fields["revisar"]
-        for nome, campo in self.fields.items():
-            if isinstance(campo.widget, forms.CheckboxInput):
-                campo.widget.attrs["class"] = "form-check-input"
-            else:
-                campo.widget.attrs["class"] = "form-control"
-            if campo.required:
-                campo.widget.attrs["aria-required"] = "true"
+        _estilizar(self)
 
     def clean_titulo(self):
         titulo = " ".join(self.cleaned_data["titulo"].split())
@@ -78,3 +72,27 @@ class LouvorForm(forms.ModelForm):
         if not conteudo:
             raise forms.ValidationError("Informe a letra do louvor.", code="required")
         return conteudo
+
+
+def _estilizar(form):
+    for campo in form.fields.values():
+        if isinstance(campo.widget, forms.CheckboxInput):
+            campo.widget.attrs["class"] = "form-check-input"
+        else:
+            campo.widget.attrs["class"] = "form-control"
+        if campo.required:
+            campo.widget.attrs["aria-required"] = "true"
+
+
+class EncontroForm(forms.ModelForm):
+    class Meta:
+        model = Encontro
+        fields = ["data", "titulo"]
+        labels = {"data": "Data", "titulo": "Título (opcional)"}
+        help_texts = {"titulo": "Ex.: Encontro de Natal."}
+        error_messages = {"data": {"required": "Informe a data do encontro."}}
+        widgets = {"data": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        _estilizar(self)
