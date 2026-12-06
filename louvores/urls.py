@@ -1,7 +1,7 @@
 from django.contrib.auth.views import LogoutView
 from django.urls import path
 
-from .views import auth, encontros, louvores, painel
+from .views import auth, encontros, exibicao, louvores, painel
 
 urlpatterns = [
     path("", painel.painel, name="painel"),
@@ -18,4 +18,10 @@ urlpatterns = [
     path("encontros/<int:pk>/itens/<int:item_pk>/subir/", encontros.item_subir, name="item_subir"),
     path("encontros/<int:pk>/itens/<int:item_pk>/descer/", encontros.item_descer, name="item_descer"),
     path("encontros/<int:pk>/itens/<int:item_pk>/remover/", encontros.item_remover, name="item_remover"),
+    # Modo músico
+    path("encontros/<int:pk>/iniciar/", exibicao.encontro_iniciar, name="encontro_iniciar"),
+    path("encontros/<int:pk>/musico/", exibicao.encontro_musico, name="encontro_musico"),
+    path("encontros/<int:pk>/avancar/", exibicao.encontro_avancar, name="encontro_avancar"),
+    path("encontros/<int:pk>/voltar/", exibicao.encontro_voltar, name="encontro_voltar"),
+    path("encontros/<int:pk>/encerrar/", exibicao.encontro_encerrar, name="encontro_encerrar"),
 ]

@@ -183,3 +183,35 @@ textarea.form-control { font-family: ui-monospace, "Cascadia Mono", Consolas, mo
 }
 .btn-icone:hover { background: #D3D6E2; }
 .btn-icone:disabled { opacity: .45; }
+
+/* Painel: ação principal */
+.btn-destaque { min-height: 64px; padding: .6rem 2rem; font-size: 1.3rem; }
+
+/* Modo músico */
+.rotulo-secao {
+  font-size: .8rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--lv-texto-apoio);
+  margin-bottom: .5rem;
+}
+.musico-cabecalho { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+.musico-posicao { color: var(--lv-texto-apoio); margin-bottom: 1.5rem; }
+.cifrado {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+  font-size: 1.35rem;
+  line-height: 1.3;
+  margin-bottom: 1.5rem;
+  overflow-x: auto;
+}
+.cifrado-par { margin-bottom: .6rem; }
+.cifrado-cifras, .cifrado-letra { white-space: pre; }
+.cifrado-cifras { color: var(--lv-cifra); font-weight: 700; }
+.musico-controles { display: flex; gap: .75rem; flex-wrap: wrap; }
+.btn-controle { min-height: 64px; min-width: 150px; font-size: 1.3rem; font-weight: 700; }
+.atalhos { color: var(--lv-texto-apoio); font-size: .9rem; margin: .75rem 0 0; }
+.sequencia-exibicao { list-style: none; padding: 0; margin: 0; }
+.sequencia-exibicao li { padding: .7rem .8rem; border-radius: 8px; }
+.sequencia-exibicao li.agora { border: 2px solid var(--lv-primario); background: #E6EBFC; font-weight: 600; }
+.previa-legenda { font-size: 1rem; font-weight: 400; color: #C9D1D9; margin: 1rem 0 0; }

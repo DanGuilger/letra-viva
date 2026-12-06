@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Modo músico · {{ encontro }}{% endblock %}
+
+{% block topo_info %}<span>{{ encontro }}{% if ativo %} · ao vivo{% endif %}</span>{% endblock %}
+{% block topo_acao %}
+{% if ativo %}
+<form method="post" action="{% url 'encontro_encerrar' encontro.pk %}">
+  {% csrf_token %}
+  <button type="submit" class="btn btn-topo">Encerrar exibição</button>
+</form>
+{% else %}
+<a class="btn btn-topo" href="{% url 'painel' %}?encontro={{ encontro.pk }}">Voltar ao painel</a>
+{% endif %}
+{% endblock %}
+
+{% block conteudo %}
+<h1 class="visually-hidden">Modo músico</h1>
+<div class="row g-4">
+  <div class="col-12 col-xl-7">
+    <p class="rotulo-secao">Modo músico</p>
+    <section class="cartao musico" aria-labelledby="titulo-louvor">
+      {% if ativo %}
+      <div class="musico-cabecalho">
+        <div>
+          <h2 class="h3 mb-1" id="titulo-louvor">{{ louvor.titulo }}</h2>
+          <p class="musico-posicao">Louvor {{ numero_louvor }} de {{ total_louvores }} · <strong>Parte {{ numero_parte }} de {{ total_partes }}</strong></p>
+        </div>
+        {% block qrcode %}{% endblock %}
+      </div>
+
+      <div class="cifrado" aria-label="Letra com cifras da parte atual">
+        {% for cifras_linha, letra_linha in linhas_musico %}
+        <div class="cifrado-par">
+          {% if cifras_linha %}<div class="cifrado-cifras">{{ cifras_linha }}</div>{% endif %}
+          <div class="cifrado-letra">{{ letra_linha|default:" " }}</div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="musico-controles">
+        <form method="post" action="{% url 'encontro_voltar' encontro.pk %}" id="form-voltar">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-secundario btn-controle" {% if e_inicio %}disabled{% endif %}>
+            <span aria-hidden="true">◀</span> Voltar
+          </button>
+        </form>
+        <form method="post" action="{% url 'encontro_avancar' encontro.pk %}" id="form-avancar">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-primario btn-controle" {% if e_fim %}disabled{% endif %}>
+            Próximo <span aria-hidden="true">▶</span>
+          </button>
+        </form>
+      </div>
+      <p class="atalhos">Atalhos: seta → ou barra de espaço avança · seta ← volta</p>
+      {% else %}
+      <h2 class="h4" id="titulo-louvor">{% if encontro.encerrado %}Exibição encerrada{% else %}Exibição não iniciada{% endif %}</h2>
+      <p class="texto-apoio">Inicie a exibição para controlar a letra no telão e nos celulares.</p>
+      <form method="post" action="{% url 'encontro_iniciar' encontro.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primario btn-controle"><span aria-hidden="true">▶</span> Iniciar exibição</button>
+      </form>
+      {% endif %}
+    </section>
+
+    <section class="cartao mt-4" aria-labelledby="titulo-sequencia">
+      <h2 class="h5" id="titulo-sequencia">Sequência</h2>
+      <ol class="sequencia-exibicao">
+        {% for item_seq in itens %}
+        <li class="{% if ativo and item_seq.pk == item.pk %}agora{% endif %}"{% if ativo and item_seq.pk == item.pk %} aria-current="step"{% endif %}>
+          {% if ativo and item_seq.pk == item.pk %}<span aria-hidden="true">▶</span> <strong>Agora:</strong> {% endif %}{{ item_seq.ordem }}. {{ item_seq.louvor.titulo }}
+        </li>
+        {% empty %}
+        <li>Nenhum louvor na sequência.</li>
+        {% endfor %}
+      </ol>
+    </section>
+  </div>
+
+  {% if ativo %}
+  <div class="col-12 col-xl-5">
+    <p class="rotulo-secao">No telão agora</p>
+    <div class="previa-publica" aria-label="Letra exibida no modo público">
+      <p class="previa-parte">{{ letra_publica|linebreaksbr }}</p>
+      <p class="previa-legenda">{{ louvor.titulo }} · Parte {{ numero_parte }} de {{ total_partes }}</p>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/musico.js' %}"></script>
+{% endblock %}

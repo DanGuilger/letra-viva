@@ -5,6 +5,7 @@ from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models import Q
 from django.db.models.functions import Lower
+from django.utils import timezone
 
 from . import cifras
 
@@ -116,6 +117,112 @@ class Encontro(models.Model):
     def __str__(self):
         rotulo = f"Encontro de {self.data:%d/%m/%Y}"
         return f"{rotulo} · {self.titulo}" if self.titulo else rotulo
+
+    # --- Controle da exibição ------------------------------------------------
+
+    CAMPOS_EXIBICAO = ["item_atual", "parte_atual", "encerrado_em"]
+
+    def itens_ordenados(self):
+        return list(self.itens.select_related("louvor").order_by("ordem"))
+
+    @property
+    def em_exibicao(self):
+        return self.item_atual_id is not None and self.encerrado_em is None
+
+    @property
+    def encerrado(self):
+        return self.encerrado_em is not None
+
+    def iniciar(self):
+        """Começa (ou recomeça) a exibição na parte 0 do primeiro louvor."""
+        itens = self.itens_ordenados()
+        if not itens:
+            return False
+        self.item_atual = itens[0]
+        self.parte_atual = 0
+        self.encerrado_em = None
+        self.save(update_fields=self.CAMPOS_EXIBICAO)
+        return True
+
+    def encerrar(self):
+        self.item_atual = None
+        self.parte_atual = 0
+        self.encerrado_em = timezone.now()
+        self.save(update_fields=self.CAMPOS_EXIBICAO)
+
+    def _posicao(self, itens):
+        for indice, item in enumerate(itens):
+            if item.pk == self.item_atual_id:
+                return indice
+        return None
+
+    def avancar(self):
+        """
+        Vai para a próxima parte. Ao fim de um louvor, vai para a parte 0 do
+        próximo item. Na última parte do último louvor, não faz nada.
+        Retorna True se a posição mudou.
+        """
+        itens = self.itens_ordenados()
+        if not itens:
+            return False
+        posicao = self._posicao(itens)
+        if posicao is None:
+            return self.iniciar()
+        total_partes = max(1, itens[posicao].louvor.total_partes)
+        if self.parte_atual + 1 < total_partes:
+            self.parte_atual += 1
+        elif posicao + 1 < len(itens):
+            self.item_atual = itens[posicao + 1]
+            self.parte_atual = 0
+        else:
+            return False
+        self.save(update_fields=["item_atual", "parte_atual"])
+        return True
+
+    def voltar(self):
+        """
+        Volta uma parte. Na parte 0, vai para a última parte do louvor anterior.
+        Na parte 0 do primeiro louvor, não faz nada (nunca fica negativo).
+        """
+        itens = self.itens_ordenados()
+        posicao = self._posicao(itens)
+        if posicao is None:
+            return False
+        if self.parte_atual > 0:
+            self.parte_atual -= 1
+        elif posicao > 0:
+            anterior = itens[posicao - 1]
+            self.item_atual = anterior
+            self.parte_atual = max(1, anterior.louvor.total_partes) - 1
+        else:
+            return False
+        self.save(update_fields=["item_atual", "parte_atual"])
+        return True
+
+    def estado_exibicao(self):
+        """Tudo o que as telas de exibição precisam sobre a posição atual."""
+        itens = self.itens_ordenados()
+        posicao = self._posicao(itens)
+        if posicao is None or self.encerrado:
+            return {"itens": itens, "ativo": False}
+        item = itens[posicao]
+        louvor = item.louvor
+        total_partes = max(1, louvor.total_partes)
+        parte = min(self.parte_atual, total_partes - 1)
+        return {
+            "itens": itens,
+            "ativo": True,
+            "item": item,
+            "louvor": louvor,
+            "numero_louvor": posicao + 1,
+            "total_louvores": len(itens),
+            "numero_parte": parte + 1,
+            "total_partes": total_partes,
+            "linhas_musico": louvor.parte_musico(parte) if louvor.total_partes else [],
+            "letra_publica": louvor.parte_publica(parte) if louvor.total_partes else "",
+            "e_inicio": posicao == 0 and parte == 0,
+            "e_fim": posicao == len(itens) - 1 and parte == total_partes - 1,
+        }
 
     def save(self, *args, **kwargs):
         if not self.codigo_publico:

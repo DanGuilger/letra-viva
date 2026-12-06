@@ -75,7 +75,16 @@
         {% endfor %}
       </ol>
 
-      {% block acoes_encontro %}{% endblock %}
+      <div class="d-flex flex-wrap gap-2 mt-3 acoes-encontro">
+        {% if encontro.em_exibicao %}
+        <a class="btn btn-primario btn-destaque" href="{% url 'encontro_musico' encontro.pk %}"><span aria-hidden="true">▶</span> Voltar à exibição</a>
+        {% elif itens %}
+        <form method="post" action="{% url 'encontro_iniciar' encontro.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-primario btn-destaque"><span aria-hidden="true">▶</span> Iniciar exibição</button>
+        </form>
+        {% endif %}
+      </div>
 
       {% if encontros|length > 1 %}
       <form method="get" action="{% url 'painel' %}" class="trocar-encontro mt-4">
