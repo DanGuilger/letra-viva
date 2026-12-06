@@ -6,6 +6,8 @@ from django.db import models
 from django.db.models import Q
 from django.db.models.functions import Lower
 
+from . import cifras
+
 MENSAGEM_TITULO_DUPLICADO = (
     "Já existe um louvor com este título. Altere o título ou edite o louvor existente."
 )
@@ -45,6 +47,37 @@ class Louvor(models.Model):
 
     def __str__(self):
         return self.titulo
+
+    def partes(self):
+        """Lista de partes (texto ChordPro), separadas por linha em branco."""
+        return cifras.dividir_partes(self.conteudo)
+
+    @property
+    def total_partes(self):
+        return len(self.partes())
+
+    def _parte(self, indice):
+        partes = self.partes()
+        if not 0 <= indice < len(partes):
+            raise IndexError(f"O louvor '{self.titulo}' não tem a parte {indice}.")
+        return partes[indice]
+
+    def parte_publica(self, indice):
+        """Parte `indice` só com a letra, sem cifras (modo público)."""
+        return cifras.remover_cifras(self._parte(indice))
+
+    def parte_musico(self, indice):
+        """
+        Parte `indice` para o modo músico: lista de pares
+        (linha_de_cifras, linha_de_letra), com as cifras acima da letra.
+        """
+        return [
+            cifras.separar_cifras_da_letra(linha)
+            for linha in self._parte(indice).split("\n")
+        ]
+
+    def letra_sem_cifras(self):
+        return "\n\n".join(cifras.remover_cifras(parte) for parte in self.partes())
 
 
 def gerar_codigo_publico():
