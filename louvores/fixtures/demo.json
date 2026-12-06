@@ -1,0 +1,135 @@
+[
+  {
+    "model": "auth.user",
+    "pk": 1,
+    "fields": {
+      "username": "demo",
+      "first_name": "Conta",
+      "last_name": "de demonstração",
+      "email": "",
+      "password": "!senha-inutilizavel-conta-de-demonstracao",
+      "is_active": false,
+      "is_staff": false,
+      "is_superuser": false,
+      "date_joined": "2026-12-01T19:00:00-03:00",
+      "last_login": null,
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "louvores.louvor",
+    "pk": 1,
+    "fields": {
+      "titulo": "Caminho de Luz",
+      "autor": "Autor fictício A",
+      "conteudo": "[G]Abro os o[D]lhos, chega o [Em]dia\n[C]Trago no [D]passo a ale[G]gria\n\n[G]Sigo o ca[D]minho de luz\n[Em]Mesmo quando a [C]noite vem\n[G]Levo no [D]peito a paz\n[C]E a espe[D]rança de um [G]bem\n\n[C]Passo a [D]passo eu vou\n[Em]Com a mão de quem [C]me quer\n[G]Cada [D]dia é recome[G]çar",
+      "ativo": true,
+      "revisar": false,
+      "criado_em": "2026-12-01T19:00:00-03:00",
+      "atualizado_em": "2026-12-01T19:00:00-03:00"
+    }
+  },
+  {
+    "model": "louvores.louvor",
+    "pk": 2,
+    "fields": {
+      "titulo": "Luz da Manhã",
+      "autor": "Autor fictício B",
+      "conteudo": "[A]Amanhe[E]ceu, a [F#m]luz chegou\n[D]Pela ja[E]nela o sol en[A]trou\n\n[D]Luz da ma[E]nhã\n[C#m]Acende em [F#m]mim\n[D]Um canto [E]novo sem [A]fim",
+      "ativo": true,
+      "revisar": true,
+      "criado_em": "2026-12-01T19:00:00-03:00",
+      "atualizado_em": "2026-12-01T19:00:00-03:00"
+    }
+  },
+  {
+    "model": "louvores.louvor",
+    "pk": 3,
+    "fields": {
+      "titulo": "Mãos que Acolhem",
+      "autor": "Autor fictício C",
+      "conteudo": "[D]Mãos que acolhem, [A]olhar que cuida\n[G]Cada encontro é [D]vida\n\n[Bm]Quem chega [G]cansado\n[D]Encontra lu[A]gar\n[Bm]Aqui ninguém [G]fica\n[A]Sem ter onde es[D]tar",
+      "ativo": true,
+      "revisar": false,
+      "criado_em": "2026-12-01T19:00:00-03:00",
+      "atualizado_em": "2026-12-01T19:00:00-03:00"
+    }
+  },
+  {
+    "model": "louvores.louvor",
+    "pk": 4,
+    "fields": {
+      "titulo": "Juntos na Estrada",
+      "autor": "Autor fictício D",
+      "conteudo": "[C]Lado a [G]lado, [Am]passo a [F]passo\n[C]Ninguém [G]segue so[C]zinho\n\n[F]Juntos na es[G]trada\n[Em]Somos can[Am]ção\n[F]Uma só [G]voz\n[C]Um só cora[G]ção",
+      "ativo": true,
+      "revisar": false,
+      "criado_em": "2026-12-01T19:00:00-03:00",
+      "atualizado_em": "2026-12-01T19:00:00-03:00"
+    }
+  },
+  {
+    "model": "louvores.louvor",
+    "pk": 5,
+    "fields": {
+      "titulo": "Semente de Paz",
+      "autor": "Autor fictício E",
+      "conteudo": "[E]Planto no [B]chão\n[C#m]Uma se[A]mente de paz\n[E]Rego com [B]fé\n[A]Ela cres[B]ce e me [E]traz\n\n[A]Frutos de [B]bem\n[G#m]Sombra pra [C#m]quem quer\n[A]Semente de [B]paz\n[E]Que floresce onde es[B]tiver",
+      "ativo": true,
+      "revisar": false,
+      "criado_em": "2026-12-01T19:00:00-03:00",
+      "atualizado_em": "2026-12-01T19:00:00-03:00"
+    }
+  },
+  {
+    "model": "louvores.encontro",
+    "pk": 1,
+    "fields": {
+      "data": "2026-12-13",
+      "titulo": "",
+      "codigo_publico": "demo-k7m2q9xa",
+      "item_atual": null,
+      "parte_atual": 0,
+      "encerrado_em": null,
+      "criado_por": 1,
+      "criado_em": "2026-12-01T19:00:00-03:00"
+    }
+  },
+  {
+    "model": "louvores.itemsequencia",
+    "pk": 1,
+    "fields": {
+      "encontro": 1,
+      "louvor": 1,
+      "ordem": 1
+    }
+  },
+  {
+    "model": "louvores.itemsequencia",
+    "pk": 2,
+    "fields": {
+      "encontro": 1,
+      "louvor": 3,
+      "ordem": 2
+    }
+  },
+  {
+    "model": "louvores.itemsequencia",
+    "pk": 3,
+    "fields": {
+      "encontro": 1,
+      "louvor": 4,
+      "ordem": 3
+    }
+  },
+  {
+    "model": "louvores.itemsequencia",
+    "pk": 4,
+    "fields": {
+      "encontro": 1,
+      "louvor": 5,
+      "ordem": 4
+    }
+  }
+]
