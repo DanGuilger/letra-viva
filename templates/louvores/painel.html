@@ -46,9 +46,10 @@
 
       <ol class="sequencia">
         {% for item in itens %}
-        <li class="item-seq">
+        {% with agora=encontro.em_exibicao %}
+        <li class="item-seq{% if agora and item.pk == encontro.item_atual_id %} agora{% endif %}"{% if agora and item.pk == encontro.item_atual_id %} aria-current="step"{% endif %}>
           <span class="item-seq-numero" aria-hidden="true">{{ item.ordem }}</span>
-          <span class="item-seq-titulo">{{ item.louvor.titulo }}</span>
+          <span class="item-seq-titulo">{% if agora and item.pk == encontro.item_atual_id %}<span class="selo-agora"><span aria-hidden="true">▶</span> Agora:</span> {% endif %}{{ item.louvor.titulo }}</span>
           <div class="item-seq-acoes">
             <form method="post" action="{% url 'item_subir' encontro.pk item.pk %}">
               {% csrf_token %}<input type="hidden" name="q" value="{{ termo }}">
@@ -70,6 +71,7 @@
             </form>
           </div>
         </li>
+        {% endwith %}
         {% empty %}
         <li class="item-seq texto-apoio">Nenhum louvor na sequência ainda. Use "Adicionar à sequência" no repertório.</li>
         {% endfor %}

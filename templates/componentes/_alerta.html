@@ -1,0 +1,15 @@
+{% comment %}
+Alerta acessível: ícone + cor + palavra ("Erro:" ou "Sucesso:"), nunca só cor.
+Uso: {% include "componentes/_alerta.html" with tipo="erro" texto=mensagem %}
+{% endcomment %}
+{% if tipo == "erro" %}
+<div class="alerta alerta-erro" role="alert">
+  <svg class="alerta-icone" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 2 1 21h22L12 2zm1 15h-2v2h2v-2zm0-8h-2v6h2V9z"/></svg>
+  <p class="mb-0"><strong>Erro:</strong> {{ texto }}</p>
+</div>
+{% else %}
+<div class="alerta alerta-sucesso" role="status">
+  <svg class="alerta-icone" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>
+  <p class="mb-0"><strong>Sucesso:</strong> {{ texto }}</p>
+</div>
+{% endif %}

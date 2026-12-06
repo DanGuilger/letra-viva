@@ -4,12 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false, "allowScriptTags": false}'>
+  <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
   <title>{% block titulo %}Painel{% endblock %} · Letra Viva</title>
   <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
   {% block head_extra %}{% endblock %}
 </head>
 <body class="{% block body_class %}app{% endblock %}" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
   {% block cabecalho %}
   <header class="topo">
     <div class="container-xxl topo-conteudo">
@@ -29,14 +31,16 @@
   </header>
   {% endblock %}
 
-  <main id="conteudo" class="container-xxl py-4">
+  <main id="conteudo" class="container-xxl py-4" tabindex="-1">
     {% block mensagens %}
     {% if messages %}
     <div class="mensagens">
       {% for message in messages %}
-      <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %}" role="{% if message.tags == 'error' %}alert{% else %}status{% endif %}">
-        {{ message }}
-      </div>
+      {% if message.tags == "error" %}
+      {% include "componentes/_alerta.html" with tipo="erro" texto=message %}
+      {% else %}
+      {% include "componentes/_alerta.html" with tipo="sucesso" texto=message %}
+      {% endif %}
       {% endfor %}
     </div>
     {% endif %}
@@ -45,6 +49,7 @@
   </main>
 
   <script src="{% static 'vendor/htmx/htmx.min.js' %}"></script>
+  <script src="{% static 'js/app.js' %}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

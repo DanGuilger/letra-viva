@@ -18,7 +18,7 @@
       <form method="post" novalidate>
         {% csrf_token %}
         {% for erro in form.non_field_errors %}
-        <div class="alert alert-danger" role="alert">{{ erro }}</div>
+        {% include "componentes/_alerta.html" with tipo="erro" texto=erro %}
         {% endfor %}
         {% include "louvores/_campo.html" with campo=form.titulo %}
         {% include "louvores/_campo.html" with campo=form.autor %}
@@ -50,7 +50,11 @@
     <section class="cartao" aria-labelledby="titulo-salvamento">
       <h2 class="h5" id="titulo-salvamento">Último salvamento</h2>
       {% for message in messages %}
-      <div class="alert alert-success" role="status">{{ message }}</div>
+      {% if message.tags == "error" %}
+      {% include "componentes/_alerta.html" with tipo="erro" texto=message %}
+      {% else %}
+      {% include "componentes/_alerta.html" with tipo="sucesso" texto=message %}
+      {% endif %}
       {% empty %}
       <p class="texto-apoio">Nenhuma alteração salva nesta visita.</p>
       {% endfor %}

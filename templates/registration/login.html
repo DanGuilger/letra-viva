@@ -10,23 +10,17 @@
       <p class="texto-apoio mb-4">Acesso do grupo de música. O público acompanha a letra pelo link ou QR Code, sem login.</p>
 
       {% if erro_geral %}
-      <div class="alert alert-danger" role="alert">{{ erro_geral }}</div>
+      {% include "componentes/_alerta.html" with tipo="erro" texto=erro_geral %}
       {% endif %}
       {% for erro in form.non_field_errors %}
-      <div class="alert alert-danger" role="alert">{{ erro }}</div>
+      {% include "componentes/_alerta.html" with tipo="erro" texto=erro %}
       {% endfor %}
 
       <form method="post" novalidate>
         {% csrf_token %}
         <input type="hidden" name="next" value="{{ next }}">
-        <div class="mb-3">
-          <label class="form-label" for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
-          {{ form.username }}
-        </div>
-        <div class="mb-4">
-          <label class="form-label" for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
-          {{ form.password }}
-        </div>
+        {% include "louvores/_campo.html" with campo=form.username %}
+        {% include "louvores/_campo.html" with campo=form.password %}
         <button type="submit" class="btn btn-primario w-100">Entrar</button>
       </form>
     </div>

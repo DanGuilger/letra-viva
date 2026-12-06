@@ -91,7 +91,7 @@
     </div>
     <p class="texto-apoio small mt-2">
       A letra muda no telão e no celular quando você clica em "Próximo". Sem cifras e sem login, pelo link
-      <a href="{% url 'publico' encontro.codigo_publico %}" target="_blank" rel="noopener">{{ request.get_host }}{% url 'publico' encontro.codigo_publico %}</a>.
+      <a href="{% url 'publico' encontro.codigo_publico %}" target="_blank" rel="noopener">{{ request.get_host }}{% url 'publico' encontro.codigo_publico %}<span class="visually-hidden"> (abre em nova aba)</span></a>.
     </p>
   </div>
   {% endif %}

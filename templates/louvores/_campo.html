@@ -1,3 +1,7 @@
+{% comment %}
+Campo de formulário acessível: <label for>, ajuda e erro ligados ao campo por
+aria-describedby (ids <id>_helptext e <id>_error, gerados pelo Django 5.2).
+{% endcomment %}
 {% if campo.widget_type == "checkbox" %}
 <div class="form-check mb-3">
   {{ campo }}
@@ -5,12 +9,15 @@
   {% if campo.help_text %}<div class="form-text" id="{{ campo.auto_id }}_helptext">{{ campo.help_text }}</div>{% endif %}
 </div>
 {% else %}
-<div class="mb-3">
-  <label class="form-label" for="{{ campo.id_for_label }}">{{ campo.label }}{% if campo.field.required %} *{% endif %}</label>
+<div class="mb-3{% if campo.errors %} campo-com-erro{% endif %}">
+  <label class="form-label" for="{{ campo.id_for_label }}">{{ campo.label }}{% if campo.field.required %} <span aria-hidden="true">*</span>{% endif %}</label>
   {{ campo }}
+  {% if campo.errors %}
+  <div class="erro-campo" id="{{ campo.auto_id }}_error">
+    <svg class="alerta-icone" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 2 1 21h22L12 2zm1 15h-2v2h2v-2zm0-8h-2v6h2V9z"/></svg>
+    <p class="mb-0">{% for erro in campo.errors %}<strong>Erro:</strong> {{ erro }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</p>
+  </div>
+  {% endif %}
   {% if campo.help_text %}<div class="form-text" id="{{ campo.auto_id }}_helptext">{{ campo.help_text }}</div>{% endif %}
-  {% for erro in campo.errors %}
-  <div class="erro-campo">{{ erro }}</div>
-  {% endfor %}
 </div>
 {% endif %}
