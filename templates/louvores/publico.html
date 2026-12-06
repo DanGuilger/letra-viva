@@ -10,9 +10,59 @@
   <link rel="stylesheet" href="{% static 'css/publico.css' %}">
 </head>
 <body class="publico">
-  <main class="publico-palco" aria-live="polite">
+  {% if sequencia %}
+  {# Seletor de modo: aparece só com JavaScript; sem ele, a página acompanha o telão. #}
+  <div class="modo-barra" id="modo-barra" data-codigo="{{ encontro.codigo_publico }}" hidden>
+    <p class="modo-estado" id="modo-estado" role="status">Acompanhando o telão</p>
+    <div class="modo-opcoes" role="group" aria-label="Como acompanhar a letra">
+      <button type="button" class="modo-botao" data-modo="telao" aria-pressed="true">Acompanhar o telão</button>
+      <button type="button" class="modo-botao" data-modo="livre" aria-pressed="false">Navegar sozinho</button>
+    </div>
+  </div>
+  {% endif %}
+
+  <main class="publico-palco" id="palco-telao" aria-live="polite">
     {% include "louvores/_letra_publica.html" %}
   </main>
+
+  {% if sequencia %}
+  <main class="publico-livre" id="palco-livre" hidden aria-labelledby="livre-titulo">
+    <div class="livre-conteudo">
+      <h1 class="livre-titulo" id="livre-titulo"></h1>
+      <p class="letra-texto" id="livre-letra" aria-live="polite"></p>
+      <p class="letra-legenda" id="livre-posicao"></p>
+    </div>
+
+    <div class="livre-controles">
+      <button type="button" class="livre-botao" id="livre-anterior"><span aria-hidden="true">◀</span> Anterior</button>
+      <button type="button" class="livre-botao livre-botao-principal" id="livre-proxima">Próxima parte <span aria-hidden="true">▶</span></button>
+    </div>
+
+    <nav class="livre-sequencia" aria-labelledby="livre-sequencia-titulo">
+      <h2 id="livre-sequencia-titulo">Sequência do encontro</h2>
+      <ol id="livre-lista">
+        {% for item in sequencia %}
+        <li><button type="button" class="livre-item" data-louvor="{{ forloop.counter }}">{{ item.ordem }}. {{ item.titulo }}</button></li>
+        {% endfor %}
+      </ol>
+    </nav>
+
+    <button type="button" class="livre-botao livre-voltar" data-modo="telao">Voltar a acompanhar o telão</button>
+  </main>
+
+  {# Letras de toda a sequência, sem cifras, para navegar no próprio aparelho. #}
+  <div id="livre-dados" hidden>
+    {% for item in sequencia %}
+    <section class="livre-louvor" data-titulo="{{ item.titulo }}">
+      {% for parte in item.partes %}
+      <div class="livre-parte">{{ parte|linebreaksbr }}</div>
+      {% endfor %}
+    </section>
+    {% endfor %}
+  </div>
+  {% endif %}
+
   <script src="{% static 'vendor/htmx/htmx.min.js' %}"></script>
+  {% if sequencia %}<script src="{% static 'js/publico.js' %}"></script>{% endif %}
 </body>
 </html>

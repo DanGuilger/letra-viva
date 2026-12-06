@@ -37,6 +37,7 @@ Quando o músico clica em "Próximo", a letra muda no telão e nos celulares.
 | RF04 | Criar encontro e montar a sequência: adicionar, subir, descer e remover itens. Só louvores ativos. | Painel |
 | RF05 | Modo músico com letra e cifras, posição na sequência, Voltar/Próximo (POST + CSRF) e atalhos (→ ou espaço avança, ← volta). | `/encontros/<id>/musico/` |
 | RF06 | Modo público só com a letra da parte atual, atualizado por HTMX a cada 2s. Mostra "Encontro encerrado" ao fim. | `/p/<codigo>/` |
+| — | No modo público, a pessoa escolhe entre **Acompanhar o telão** (padrão) e **Navegar sozinho**: o polling pausa e ela percorre a sequência no próprio celular (Anterior/Próxima parte e lista de louvores), sem login e sem mudar nada no servidor. A escolha fica no `sessionStorage`. | `/p/<codigo>/` |
 | RF07 | QR Code (PNG gerado no servidor) apontando para o modo público, exibido no modo músico. | `/encontros/<id>/qrcode.png` |
 | RF08 | Duplicar a sequência de um encontro anterior para uma nova data. | `/encontros/<id>/duplicar/` |
 

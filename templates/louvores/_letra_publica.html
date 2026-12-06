@@ -1,4 +1,4 @@
-<div id="letra" class="letra-publica"{% if not encontro.encerrado %} hx-get="{% url 'publico_letra' encontro.codigo_publico %}" hx-trigger="every 2s" hx-swap="outerHTML" hx-vals='{"v": "{{ versao }}"}'{% endif %}>
+<div id="letra" class="letra-publica"{% if ativo %} data-louvor="{{ numero_louvor }}" data-parte="{{ numero_parte }}"{% endif %}{% if not encontro.encerrado %} hx-get="{% url 'publico_letra' encontro.codigo_publico %}" hx-trigger="every 2s" hx-swap="outerHTML" hx-vals='{"v": "{{ versao }}"}'{% endif %}>
 {% if encontro.encerrado %}
   <p class="letra-aviso">Encontro encerrado</p>
   <p class="letra-legenda">Obrigado por cantar com a gente.</p>

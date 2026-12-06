@@ -214,3 +214,62 @@ class DuplicarTests(BaseTestCase):
             [(1, "Caminho de Luz"), (2, "Juntos na Estrada")],
         )
         self.assertEqual(origem.itens.count(), 3)  # a origem não muda
+
+
+class ModoPublicoNavegacaoTests(BaseTestCase):
+    """Modo público: "Acompanhar o telão" (padrão) e "Navegar sozinho"."""
+
+    def setUp(self):
+        super().setUp()
+        self.encontro = Encontro.objects.create(data=datetime.date(2026, 12, 13), criado_por=self.usuario)
+        self.a = Louvor.objects.create(titulo="Caminho de Luz", conteudo="[G]Um [D]verso\n\n[C]Dois")
+        self.b = Louvor.objects.create(titulo="Semente de Paz", conteudo="[A]Planto no [E]chão")
+        servicos.adicionar_item(self.encontro, self.a)
+        servicos.adicionar_item(self.encontro, self.b)
+        self.url = reverse("publico", args=[self.encontro.codigo_publico])
+
+    def test_padrao_e_acompanhar_o_telao(self):
+        self.encontro.iniciar()
+        resposta = self.client.get(self.url)
+        # Seletor com os dois modos; o telão é o padrão e o estado aparece em texto.
+        self.assertContains(resposta, 'data-modo="telao" aria-pressed="true">Acompanhar o telão</button>', html=False)
+        self.assertContains(resposta, 'data-modo="livre" aria-pressed="false">Navegar sozinho</button>', html=False)
+        self.assertContains(resposta, "Acompanhando o telão")
+        self.assertContains(resposta, 'hx-trigger="every 2s"')
+        self.assertContains(resposta, "js/publico.js")
+        # Sem JavaScript, o seletor fica oculto e a página segue acompanhando o telão.
+        self.assertContains(resposta, 'id="modo-barra" data-codigo="%s" hidden' % self.encontro.codigo_publico)
+        self.assertContains(resposta, 'id="palco-livre" hidden')
+
+    def test_navegar_sozinho_traz_toda_a_sequencia_sem_cifras(self):
+        resposta = self.client.get(self.url)
+        conteudo = resposta.content.decode()
+        self.assertNotIn("[", conteudo)
+        self.assertContains(resposta, 'data-titulo="Caminho de Luz"')
+        self.assertContains(resposta, '<div class="livre-parte">Um verso</div>', html=True)
+        self.assertContains(resposta, '<div class="livre-parte">Dois</div>', html=True)
+        self.assertContains(resposta, '<div class="livre-parte">Planto no chão</div>', html=True)
+        self.assertContains(resposta, "1. Caminho de Luz")
+        self.assertContains(resposta, "2. Semente de Paz")
+        for texto in ["Anterior", "Próxima parte", "Voltar a acompanhar o telão", "Sequência do encontro"]:
+            self.assertContains(resposta, texto)
+
+    def test_fragmento_informa_a_posicao_do_telao(self):
+        self.encontro.iniciar()
+        self.encontro.avancar()
+        resposta = self.client.get(reverse("publico_letra", args=[self.encontro.codigo_publico]))
+        self.assertContains(resposta, 'data-louvor="1" data-parte="2"')
+
+    def test_navegar_sozinho_e_so_leitura(self):
+        self.encontro.iniciar()
+        antes = (self.encontro.item_atual_id, self.encontro.parte_atual)
+        self.client.get(self.url)
+        self.assertEqual(self.client.post(self.url).status_code, 405)
+        self.encontro.refresh_from_db()
+        self.assertEqual((self.encontro.item_atual_id, self.encontro.parte_atual), antes)
+
+    def test_sem_sequencia_nao_mostra_seletor(self):
+        vazio = Encontro.objects.create(data=datetime.date(2026, 12, 20), criado_por=self.usuario)
+        resposta = self.client.get(reverse("publico", args=[vazio.codigo_publico]))
+        self.assertNotContains(resposta, "Navegar sozinho")
+        self.assertNotContains(resposta, "js/publico.js")
