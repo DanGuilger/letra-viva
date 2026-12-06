@@ -1,0 +1,48 @@
+{% load static %}<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false, "allowScriptTags": false}'>
+  <title>{% block titulo %}Painel{% endblock %} · Letra Viva</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {% block head_extra %}{% endblock %}
+</head>
+<body class="{% block body_class %}app{% endblock %}" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  {% block cabecalho %}
+  <header class="topo">
+    <div class="container-xxl topo-conteudo">
+      <a class="marca" href="{% url 'painel' %}">Letra <span>Viva</span></a>
+      {% if user.is_authenticated %}
+      <div class="topo-usuario">
+        {% block topo_info %}<span>Olá, {{ user.get_full_name|default:user.get_username }}</span>{% endblock %}
+        {% block topo_acao %}
+        <form method="post" action="{% url 'sair' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-topo">Sair</button>
+        </form>
+        {% endblock %}
+      </div>
+      {% endif %}
+    </div>
+  </header>
+  {% endblock %}
+
+  <main id="conteudo" class="container-xxl py-4">
+    {% if messages %}
+    <div class="mensagens">
+      {% for message in messages %}
+      <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %}" role="{% if message.tags == 'error' %}alert{% else %}status{% endif %}">
+        {{ message }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% block conteudo %}{% endblock %}
+  </main>
+
+  <script src="{% static 'vendor/htmx/htmx.min.js' %}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

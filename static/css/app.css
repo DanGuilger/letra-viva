@@ -1,0 +1,104 @@
+/* Letra Viva · identidade e componentes */
+
+:root {
+  --lv-cabecalho: #1F2A5C;
+  --lv-destaque: #FFD166;
+  --lv-primario: #2347D6;
+  --lv-primario-escuro: #1B37A8;
+  --lv-fundo: #F2F3F7;
+  --lv-cartao: #FFFFFF;
+  --lv-texto: #1C2033;
+  --lv-texto-apoio: #4A5068;
+  --lv-borda: #D5D8E3;
+  --lv-neutro: #E3E5EE;
+  --lv-cifra: #B3340B;
+  --lv-erro: #A3161B;
+  --lv-erro-fundo: #FDECEC;
+  --lv-sucesso: #1D6B32;
+  --lv-sucesso-fundo: #E7F5EA;
+  --lv-raio: 12px;
+}
+
+body.app {
+  background: var(--lv-fundo);
+  color: var(--lv-texto);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Cabeçalho */
+.topo {
+  background: var(--lv-cabecalho);
+  color: #fff;
+}
+.topo-conteudo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  min-height: 72px;
+  padding-top: .5rem;
+  padding-bottom: .5rem;
+}
+.marca {
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.marca span { color: var(--lv-destaque); }
+.marca:hover { color: #fff; }
+.topo-usuario {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.btn-topo {
+  color: #fff;
+  border: 2px solid #fff;
+  font-weight: 600;
+  min-height: 44px;
+  padding: .4rem 1.1rem;
+}
+.btn-topo:hover { background: #fff; color: var(--lv-cabecalho); }
+
+/* Estrutura */
+.texto-apoio { color: var(--lv-texto-apoio); }
+.cartao {
+  background: var(--lv-cartao);
+  border-radius: var(--lv-raio);
+  padding: 1.5rem;
+  box-shadow: 0 1px 2px rgba(28, 32, 51, .06);
+}
+.pagina-erro { max-width: 640px; }
+
+/* Botões */
+.btn-primario {
+  background: var(--lv-primario);
+  border: 2px solid var(--lv-primario);
+  color: #fff;
+  font-weight: 700;
+  min-height: 44px;
+}
+.btn-primario:hover, .btn-primario:active { background: var(--lv-primario-escuro); border-color: var(--lv-primario-escuro); color: #fff; }
+.btn-secundario {
+  background: var(--lv-neutro);
+  border: 2px solid var(--lv-neutro);
+  color: var(--lv-texto);
+  font-weight: 600;
+  min-height: 44px;
+}
+.btn-secundario:hover { background: #D3D6E2; color: var(--lv-texto); }
+.btn-contorno {
+  background: #fff;
+  border: 2px solid var(--lv-primario);
+  color: var(--lv-primario);
+  font-weight: 600;
+  min-height: 44px;
+}
+.btn-contorno:hover { background: #EEF1FD; color: var(--lv-primario-escuro); }
+
+/* Formulários */
+.form-control { border: 2px solid #9AA0B4; min-height: 44px; }
+.form-label { font-weight: 600; }

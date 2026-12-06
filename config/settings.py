@@ -7,6 +7,7 @@ um arquivo .env na raiz é carregado automaticamente (veja .env.example).
 """
 
 import os
+import warnings
 from pathlib import Path
 
 import dj_database_url
@@ -59,8 +60,12 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    # Toda view exige login, exceto as marcadas com @login_not_required
+    # (login e modo público).
+    "django.contrib.auth.middleware.LoginRequiredMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "louvores.seguranca.ContentSecurityPolicyMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -117,8 +122,37 @@ STORAGES = {
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
 }
 
+# Em desenvolvimento e nos testes o staticfiles/ ainda não existe (só após collectstatic).
+warnings.filterwarnings("ignore", message="No directory at", module="whitenoise.base")
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+
+# Autenticação
+LOGIN_URL = "entrar"
+LOGIN_REDIRECT_URL = "painel"
+LOGOUT_REDIRECT_URL = "entrar"
+
+# Bloqueio de login: 5 falhas -> 15 minutos, por usuário e por IP.
+LOGIN_MAX_TENTATIVAS = 5
+LOGIN_BLOQUEIO_SEGUNDOS = 15 * 60
+
+# O contador de tentativas usa o cache. Com vários processos (gunicorn),
+# use um cache compartilhado: CACHE_BACKEND=db e `manage.py createcachetable`.
+if os.environ.get("CACHE_BACKEND", "").lower() == "db":
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+            "LOCATION": "letraviva_cache",
+        }
+    }
+else:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+            "LOCATION": "letraviva",
+        }
+    }
 
 # Sessão e cookies
 SESSION_COOKIE_AGE = 8 * 60 * 60  # 8 horas de inatividade
