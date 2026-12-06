@@ -123,7 +123,7 @@ STORAGES = {
 }
 
 # Em desenvolvimento e nos testes o staticfiles/ ainda não existe (só após collectstatic).
-warnings.filterwarnings("ignore", message="No directory at", module="whitenoise.base")
+warnings.filterwarnings("ignore", message=r"No directory at: .*staticfiles")
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

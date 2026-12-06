@@ -1,0 +1,19 @@
+<p class="contagem">
+  {{ total_ativos }} louvor{{ total_ativos|pluralize:"es" }} no repertório{% if termo %} · {{ resultados|length }} resultado{{ resultados|length|pluralize }} para "{{ termo }}"{% elif total_ativos > limite_sem_busca %} · mostrando os {{ limite_sem_busca }} primeiros, busque para ver outros{% endif %}
+</p>
+<ul class="lista-louvores">
+  {% for louvor in resultados %}
+  <li class="item-louvor">
+    <div class="item-louvor-texto">
+      <span class="item-louvor-titulo">{{ louvor.titulo }}</span>
+      {% if louvor.revisar %}<span class="etiqueta-revisar">Importado do PDF – revisar</span>{% endif %}
+      <div class="item-louvor-autor">{{ louvor.autor|default:"Autor não informado" }}</div>
+    </div>
+    <div class="item-louvor-acoes">
+      <a class="btn btn-secundario" href="{% url 'louvor_editar' louvor.pk %}">Editar<span class="visually-hidden"> {{ louvor.titulo }}</span></a>
+    </div>
+  </li>
+  {% empty %}
+  <li class="item-louvor texto-apoio">Nenhum louvor encontrado. Confira a grafia ou cadastre um novo louvor.</li>
+  {% endfor %}
+</ul>

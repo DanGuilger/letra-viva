@@ -30,6 +30,7 @@
   {% endblock %}
 
   <main id="conteudo" class="container-xxl py-4">
+    {% block mensagens %}
     {% if messages %}
     <div class="mensagens">
       {% for message in messages %}
@@ -39,6 +40,7 @@
       {% endfor %}
     </div>
     {% endif %}
+    {% endblock %}
     {% block conteudo %}{% endblock %}
   </main>
 

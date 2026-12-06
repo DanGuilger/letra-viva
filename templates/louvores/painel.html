@@ -4,5 +4,33 @@
 
 {% block conteudo %}
 <h1 class="h3 mb-1">Painel do grupo de música</h1>
-<p class="texto-apoio">Busque louvores no repertório e monte a sequência do próximo encontro.</p>
+<p class="texto-apoio mb-4">Busque louvores no repertório e monte a sequência do próximo encontro.</p>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-6">
+    <section class="cartao h-100" aria-labelledby="titulo-repertorio">
+      <h2 class="h5" id="titulo-repertorio">Repertório</h2>
+      <form method="get" action="{% url 'painel' %}" role="search" class="mb-2">
+        {% block busca_campos_extras %}{% endblock %}
+        <label for="busca" class="form-label">Buscar louvor por título ou trecho</label>
+        <div class="d-flex gap-2">
+          <input id="busca" name="q" type="search" value="{{ termo }}" class="form-control"
+                 maxlength="100" autocomplete="off"
+                 hx-get="{% url 'painel' %}" hx-trigger="input delay:300ms, search"
+                 hx-target="#resultados" hx-include="closest form" hx-push-url="true">
+          <button type="submit" class="btn btn-secundario">Buscar</button>
+        </div>
+      </form>
+      <div id="resultados" aria-live="polite">
+        {% include "louvores/_resultados.html" %}
+      </div>
+      <div class="d-flex flex-wrap gap-2 mt-3">
+        <a class="btn btn-secundario" href="{% url 'louvor_novo' %}">Cadastrar louvor</a>
+        {% if total_inativos %}
+        <a class="btn btn-link" href="{% url 'louvores_inativos' %}">Louvores inativos ({{ total_inativos }})</a>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+</div>
 {% endblock %}

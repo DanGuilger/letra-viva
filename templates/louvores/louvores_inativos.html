@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block titulo %}Louvores inativos{% endblock %}
+
+{% block conteudo %}
+<nav aria-label="Trilha de navegação" class="trilha">
+  <a href="{% url 'painel' %}">Painel</a> › <span aria-current="page">Louvores inativos</span>
+</nav>
+<h1 class="h3 mb-1">Louvores inativos</h1>
+<p class="texto-apoio mb-4">Louvores não são excluídos. Edite um louvor e marque "Ativo no repertório" para que ele volte às buscas.</p>
+
+<div class="cartao">
+  <ul class="lista-louvores">
+    {% for louvor in louvores %}
+    <li class="item-louvor">
+      <div class="item-louvor-texto">
+        <span class="item-louvor-titulo">{{ louvor.titulo }}</span>
+        <div class="item-louvor-autor">{{ louvor.autor|default:"Autor não informado" }}</div>
+      </div>
+      <a class="btn btn-secundario" href="{% url 'louvor_editar' louvor.pk %}">Editar<span class="visually-hidden"> {{ louvor.titulo }}</span></a>
+    </li>
+    {% empty %}
+    <li class="item-louvor texto-apoio">Nenhum louvor inativo.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

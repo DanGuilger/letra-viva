@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block titulo %}{% if louvor %}Editar {{ louvor.titulo }}{% else %}Cadastrar louvor{% endif %}{% endblock %}
+
+{# As mensagens desta tela aparecem no cartão "Último salvamento". #}
+{% block mensagens %}{% endblock %}
+
+{% block conteudo %}
+<nav aria-label="Trilha de navegação" class="trilha">
+  <a href="{% url 'painel' %}">Painel</a> › <span aria-current="page">{% if louvor %}Editar louvor{% else %}Cadastrar louvor{% endif %}</span>
+</nav>
+<h1 class="h3 mb-1">{% if louvor %}Editar louvor{% else %}Cadastrar louvor{% endif %}</h1>
+<p class="texto-apoio mb-4">Campos com * são obrigatórios.</p>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-6">
+    <div class="cartao">
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% for erro in form.non_field_errors %}
+        <div class="alert alert-danger" role="alert">{{ erro }}</div>
+        {% endfor %}
+        {% include "louvores/_campo.html" with campo=form.titulo %}
+        {% include "louvores/_campo.html" with campo=form.autor %}
+        <div hx-post="{% url 'louvor_previa' %}"
+             hx-trigger="input from:#{{ form.conteudo.auto_id }} delay:300ms"
+             hx-include="#{{ form.conteudo.auto_id }}"
+             hx-target="#previa" hx-swap="innerHTML">
+          {% include "louvores/_campo.html" with campo=form.conteudo %}
+        </div>
+        {% if form.ativo %}{% include "louvores/_campo.html" with campo=form.ativo %}{% endif %}
+        {% if form.revisar %}{% include "louvores/_campo.html" with campo=form.revisar %}{% endif %}
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          <button type="submit" class="btn btn-primario btn-grande">Salvar</button>
+          <a href="{% url 'painel' %}" class="btn btn-secundario btn-grande">Cancelar</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <section class="cartao mb-4" aria-labelledby="titulo-previa">
+      <h2 class="h5" id="titulo-previa">Prévia do modo público</h2>
+      <div id="previa" class="previa-publica">
+        {% include "louvores/_previa.html" %}
+      </div>
+      <p class="form-text mt-2 mb-0">É assim que a letra aparece no telão e no celular, sem as cifras.</p>
+    </section>
+
+    <section class="cartao" aria-labelledby="titulo-salvamento">
+      <h2 class="h5" id="titulo-salvamento">Último salvamento</h2>
+      {% for message in messages %}
+      <div class="alert alert-success" role="status">{{ message }}</div>
+      {% empty %}
+      <p class="texto-apoio">Nenhuma alteração salva nesta visita.</p>
+      {% endfor %}
+      <a href="{% url 'painel' %}" class="btn btn-contorno">Voltar ao painel</a>
+    </section>
+  </div>
+</div>
+{% endblock %}

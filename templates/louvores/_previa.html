@@ -1,0 +1,5 @@
+{% for parte in partes %}
+<p class="previa-parte">{{ parte|linebreaksbr }}</p>
+{% empty %}
+<p class="previa-vazia">A letra aparecerá aqui enquanto você digita.</p>
+{% endfor %}
