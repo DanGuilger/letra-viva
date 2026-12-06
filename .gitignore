@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Django
+db.sqlite3
+db.sqlite3-journal
+staticfiles/
+media/
+
+# Segredos: só o .env.example vai para o repositório
+.env
+.env.*
+!.env.example
+
+# PDFs reais do repertório (o de exemplo em docs/ é versionado)
+*.pdf
+!docs/exemplo_repertorio.pdf
+
+# Editores e sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.coverage
+htmlcov/
