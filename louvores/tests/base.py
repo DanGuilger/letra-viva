@@ -9,6 +9,7 @@ from django.test import TestCase
 
 SENHA = "senha-forte-123"
 PDF_EXEMPLO = Path(settings.BASE_DIR) / "docs" / "exemplo_repertorio.pdf"
+PDF_EXEMPLO_INDICE = Path(settings.BASE_DIR) / "docs" / "exemplo_repertorio_indice.pdf"
 
 
 class BaseTestCase(TestCase):
