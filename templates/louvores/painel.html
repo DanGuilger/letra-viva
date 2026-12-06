@@ -84,6 +84,9 @@
           <button type="submit" class="btn btn-primario btn-destaque"><span aria-hidden="true">▶</span> Iniciar exibição</button>
         </form>
         {% endif %}
+        {% if itens %}
+        <a class="btn btn-secundario btn-destaque-secundario" href="{% url 'encontro_duplicar' encontro.pk %}">Duplicar sequência</a>
+        {% endif %}
       </div>
 
       {% if encontros|length > 1 %}

@@ -73,3 +73,19 @@ def item_remover(request, pk, item_pk):
     servicos.remover_item(item)
     messages.success(request, f'"{titulo}" saiu da sequência.')
     return redirect(url_painel(encontro, _termo(request)))
+
+
+def encontro_duplicar(request, pk):
+    origem = get_object_or_404(Encontro, pk=pk)
+    form = EncontroForm(request.POST or None, initial={"titulo": origem.titulo})
+    if request.method == "POST" and form.is_valid():
+        novo, ignorados = servicos.duplicar_sequencia(
+            origem, form.cleaned_data["data"], form.cleaned_data["titulo"], request.user
+        )
+        messages.success(request, f"Sequência de {origem} duplicada para {novo}.")
+        if ignorados:
+            nomes = ", ".join(louvor.titulo for louvor in ignorados)
+            messages.error(request, f"Ficaram de fora por estarem inativos: {nomes}.")
+        return redirect(url_painel(novo))
+    contexto = {"form": form, "origem": origem, "itens": origem.itens_ordenados()}
+    return render(request, "louvores/encontro_duplicar.html", contexto)

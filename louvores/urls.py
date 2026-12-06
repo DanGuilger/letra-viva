@@ -14,6 +14,7 @@ urlpatterns = [
     path("louvores/inativos/", louvores.louvores_inativos, name="louvores_inativos"),
     # Encontros e sequência
     path("encontros/novo/", encontros.encontro_novo, name="encontro_novo"),
+    path("encontros/<int:pk>/duplicar/", encontros.encontro_duplicar, name="encontro_duplicar"),
     path("encontros/<int:pk>/itens/adicionar/", encontros.item_adicionar, name="item_adicionar"),
     path("encontros/<int:pk>/itens/<int:item_pk>/subir/", encontros.item_subir, name="item_subir"),
     path("encontros/<int:pk>/itens/<int:item_pk>/descer/", encontros.item_descer, name="item_descer"),

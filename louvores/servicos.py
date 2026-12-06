@@ -4,7 +4,7 @@ from django.db import transaction
 from django.db.models import Max
 
 from .cifras import normalizar_busca
-from .models import ItemSequencia, Louvor
+from .models import Encontro, ItemSequencia, Louvor
 
 
 def _texto_busca(louvor):
@@ -81,3 +81,21 @@ def remover_item(item):
         if restante.ordem != numero:
             restante.ordem = numero
             restante.save(update_fields=["ordem"])
+
+
+@transaction.atomic
+def duplicar_sequencia(origem, nova_data, titulo, usuario):
+    """
+    Cria um encontro na nova data com a mesma sequência do encontro de origem.
+    Louvores que foram inativados depois ficam de fora (retornados à parte).
+    """
+    novo = Encontro.objects.create(data=nova_data, titulo=titulo, criado_por=usuario)
+    ignorados = []
+    ordem = 1
+    for item in origem.itens.select_related("louvor").order_by("ordem"):
+        if not item.louvor.ativo:
+            ignorados.append(item.louvor)
+            continue
+        ItemSequencia.objects.create(encontro=novo, louvor=item.louvor, ordem=ordem)
+        ordem += 1
+    return novo, ignorados

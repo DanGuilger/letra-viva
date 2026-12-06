@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block titulo %}Duplicar sequência{% endblock %}
+
+{% block conteudo %}
+<nav aria-label="Trilha de navegação" class="trilha">
+  <a href="{% url 'painel' %}?encontro={{ origem.pk }}">Painel</a> › <span aria-current="page">Duplicar sequência</span>
+</nav>
+<h1 class="h3 mb-1">Duplicar sequência</h1>
+<p class="texto-apoio mb-4">Cria um novo encontro com a mesma sequência do {{ origem }}. Campos com * são obrigatórios.</p>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-6">
+    <div class="cartao">
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% include "louvores/_campo.html" with campo=form.data %}
+        {% include "louvores/_campo.html" with campo=form.titulo %}
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          <button type="submit" class="btn btn-primario btn-grande">Duplicar para a nova data</button>
+          <a href="{% url 'painel' %}?encontro={{ origem.pk }}" class="btn btn-secundario btn-grande">Cancelar</a>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="col-12 col-lg-6">
+    <section class="cartao" aria-labelledby="titulo-copia">
+      <h2 class="h5" id="titulo-copia">Sequência que será copiada</h2>
+      <ol class="sequencia-exibicao">
+        {% for item in itens %}
+        <li>{{ item.ordem }}. {{ item.louvor.titulo }}{% if not item.louvor.ativo %} <em>(inativo, fica de fora)</em>{% endif %}</li>
+        {% empty %}
+        <li>Este encontro não tem louvores na sequência.</li>
+        {% endfor %}
+      </ol>
+    </section>
+  </div>
+</div>
+{% endblock %}
