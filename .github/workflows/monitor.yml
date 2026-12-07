@@ -75,6 +75,11 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
           echo "Resultado: ${status} | HTTP ${codigo} | ${tempo}s | ${horario}"
+          # Anotação: aparece na página da execução até para quem não está logado
+          # (o Summary acima só é exibido para usuários autenticados).
+          if [ "$status" = "UP" ]; then
+            echo "::notice title=letra-viva UP::HTTP ${codigo} em ${tempo}s | ${horario} | ${URL_SAUDE}"
+          fi
           if [ "$status" != "UP" ]; then
             echo "::error title=letra-viva fora do ar::${URL_SAUDE} respondeu HTTP ${codigo} em ${tempo}s (${horario})"
             exit 1
