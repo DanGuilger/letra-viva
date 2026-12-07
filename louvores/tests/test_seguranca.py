@@ -4,7 +4,7 @@ import datetime
 import os
 import runpy
 from pathlib import Path
-from unittest import mock
+from unittest import mock, skipUnless
 
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
@@ -182,3 +182,51 @@ class CacheProducaoTests(TestCase):
     def test_cache_backend_invalido_e_recusado(self):
         with self.assertRaises(ImproperlyConfigured):
             self.carregar_settings(DEBUG="False", CACHE_BACKEND="redis")
+
+
+class SenhaBaixaPrioridadeTests(TestCase):
+    """O hash do login roda em baixa prioridade sem mudar o formato das senhas."""
+
+    def test_mesmo_formato_do_pbkdf2_do_django(self):
+        from django.contrib.auth.hashers import PBKDF2PasswordHasher, check_password, make_password
+
+        from louvores.senhas import PBKDF2BaixaPrioridade
+
+        padrao, nosso = PBKDF2PasswordHasher(), PBKDF2BaixaPrioridade()
+        self.assertEqual(nosso.algorithm, "pbkdf2_sha256")
+        self.assertEqual(nosso.iterations, padrao.iterations)
+        self.assertEqual(nosso.encode("abc12345", "sal", 1000), padrao.encode("abc12345", "sal", 1000))
+        # Senhas gravadas antes (pelo hasher padrão) continuam valendo, sem recálculo.
+        antigo = padrao.encode("senha-antiga-1", padrao.salt())
+        self.assertTrue(check_password("senha-antiga-1", antigo))
+        self.assertFalse(nosso.must_update(antigo))
+        self.assertTrue(make_password("x").startswith("pbkdf2_sha256$"))
+
+    def test_hash_roda_na_thread_propria(self):
+        import threading
+
+        from louvores import senhas
+
+        nome = senhas.executor_de_hash().submit(lambda: threading.current_thread().name).result()
+        self.assertTrue(nome.startswith("hash-senha"))
+
+    @skipUnless(hasattr(os, "getpriority"), "nice por thread só no Linux")
+    def test_thread_do_hash_tem_prioridade_minima(self):
+        import threading
+
+        from louvores import senhas
+
+        prioridade = senhas.executor_de_hash().submit(
+            lambda: os.getpriority(os.PRIO_PROCESS, threading.get_native_id())
+        ).result()
+        self.assertEqual(prioridade, senhas.PRIORIDADE_DO_HASH)
+        # A thread que atende o pedido não é afetada.
+        self.assertEqual(os.getpriority(os.PRIO_PROCESS, threading.get_native_id()), 0)
+
+    def test_executor_novo_depois_do_fork(self):
+        from louvores import senhas
+
+        antes = senhas.executor_de_hash()
+        self.assertIs(senhas.executor_de_hash(), antes)
+        with mock.patch("louvores.senhas.os.getpid", return_value=-1):
+            self.assertIsNot(senhas.executor_de_hash(), antes)

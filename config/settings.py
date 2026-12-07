@@ -101,6 +101,12 @@ if DATABASES["default"]["ENGINE"] == "django.db.backends.postgresql":
     DATABASES["default"].setdefault("OPTIONS", {})["connect_timeout"] = 3
 
 
+# Mesmo PBKDF2 do Django (pbkdf2_sha256, mesmas iterações), calculado numa
+# thread de baixa prioridade para logins simultâneos não travarem o resto
+# (ver louvores/senhas.py). Único da lista: dois hashers com o mesmo nome de
+# algoritmo fariam o Django usar o último para verificar.
+PASSWORD_HASHERS = ["louvores.senhas.PBKDF2BaixaPrioridade"]
+
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {
