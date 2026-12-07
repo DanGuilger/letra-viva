@@ -5,9 +5,9 @@ on:
     branches:
       - main
       - refactor/revisao-tecnica
+      - feat/melhorias-validacao
+  # Pull requests para qualquer branch (inclui PRs empilhados).
   pull_request:
-    branches:
-      - main
 
 permissions:
   contents: read

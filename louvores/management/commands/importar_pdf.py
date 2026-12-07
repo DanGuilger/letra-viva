@@ -32,12 +32,15 @@ class Command(BaseCommand):
             raise CommandError(f"Não foi possível ler o PDF: {erro}") from erro
 
         criados = revisar = 0
-        duplicados, vazios = [], []
+        duplicados, vazios, falhas = [], [], []
         titulos_vistos = set()
 
         with transaction.atomic():
             for louvor in extraidos:
                 chave = louvor.titulo.casefold()
+                if louvor.falha:
+                    falhas.append(f"{louvor.titulo} ({louvor.falha})")
+                    continue
                 if not louvor.conteudo or not louvor.parece_louvor:
                     vazios.append(louvor.titulo)
                     continue
@@ -64,6 +67,8 @@ class Command(BaseCommand):
 
         for titulo in duplicados:
             self.stdout.write(f"  já existe, ignorado: {titulo}")
+        for descricao in falhas:
+            self.stdout.write(self.style.ERROR(f"  falhou: {descricao}"))
         for titulo in vazios:
             self.stdout.write(f"  sem letra de louvor (capa ou texto solto), ignorado: {titulo}")
         if paginas_sem_texto:
@@ -75,5 +80,5 @@ class Command(BaseCommand):
         prefixo = "[simulação] " if simular else ""
         self.stdout.write(self.style.SUCCESS(
             f"{prefixo}{criados} louvor(es) importado(s), {revisar} marcado(s) para revisão, "
-            f"{len(duplicados)} duplicado(s) e {len(vazios)} sem letra ignorado(s)."
+            f"{len(duplicados)} duplicado(s), {len(vazios)} sem letra ignorado(s) e {len(falhas)} falha(s)."
         ))

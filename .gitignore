@@ -20,6 +20,7 @@ media/
 # PDFs reais do repertório (o de exemplo em docs/ é versionado)
 *.pdf
 !docs/exemplo_repertorio.pdf
+!docs/exemplo_repertorio_indice.pdf
 
 # Editores e sistema
 .vscode/

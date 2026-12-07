@@ -37,6 +37,7 @@ Quando o músico clica em "Próximo", a letra muda no telão e nos celulares.
 | RF04 | Criar encontro e montar a sequência: adicionar, subir, descer e remover itens. Só louvores ativos. | Painel |
 | RF05 | Modo músico com letra e cifras, posição na sequência, Voltar/Próximo (POST + CSRF) e atalhos (→ ou espaço avança, ← volta). | `/encontros/<id>/musico/` |
 | RF06 | Modo público só com a letra da parte atual, atualizado por HTMX a cada 2s. Mostra "Encontro encerrado" ao fim. | `/p/<codigo>/` |
+| — | No modo público, a pessoa escolhe entre **Acompanhar o telão** (padrão) e **Navegar sozinho**: o polling pausa e ela percorre a sequência no próprio celular (Anterior/Próxima parte e lista de louvores), sem login e sem mudar nada no servidor. A escolha fica no `sessionStorage`. | `/p/<codigo>/` |
 | RF07 | QR Code (PNG gerado no servidor) apontando para o modo público, exibido no modo músico. | `/encontros/<id>/qrcode.png` |
 | RF08 | Duplicar a sequência de um encontro anterior para uma nova data. | `/encontros/<id>/duplicar/` |
 
@@ -145,13 +146,24 @@ python manage.py importar_pdf caminho/do/repertorio.pdf
 python manage.py importar_pdf caminho/do/repertorio.pdf --simular   # só mostra, não grava
 ```
 
-O PDF real não vai para o repositório. Para testar, use o PDF fictício `docs/exemplo_repertorio.pdf`, gerado por `python scripts/gerar_pdf_exemplo.py`:
+O PDF real não vai para o repositório: as letras têm direitos autorais e o repositório é público. Importe-o só no banco de cada instalação. Para testar, use os PDFs fictícios `docs/exemplo_repertorio.pdf` e `docs/exemplo_repertorio_indice.pdf`, gerados por `python scripts/gerar_pdf_exemplo.py`:
 
 ```bash
 python manage.py importar_pdf docs/exemplo_repertorio.pdf
 ```
 
-Como o comando lê o PDF:
+O comando reconhece dois layouts.
+
+**PDF com índice** (como a pasta da Mocidade, exportada de slides). A página 1 tem um índice com um link para a página inicial de cada música:
+- cada música ocupa as páginas até o início da próxima, e **cada página vira uma parte**;
+- o título é localizado na página pelo texto do índice, inclusive quando está em duas linhas ou com as palavras em outra ordem, e o autor é a linha logo abaixo;
+- rodapés como "1a parte", "2ª parte", "Última parte" e o botão "Índice" são ignorados;
+- links quebrados no índice são resolvidos procurando o título nas páginas;
+- as cifras ficam numa linha própria, alinhadas com espaços, e são encaixadas na letra pela posição de cada caractere.
+
+O exemplo fictício deste layout é o `docs/exemplo_repertorio_indice.pdf`.
+
+**PDF corrido** (sem índice):
 - **Título:** linha com fonte bem maior que a do corpo. A numeração do início ("12 - ") é removida.
 - **Autor:** linha logo abaixo do título no formato `Autor: Fulano`.
 - **Cifras:** uma linha formada só por acordes (G, Em, C#m7, F/A...) é encaixada na letra da linha de baixo pela posição horizontal de cada caractere, virando `[G]Sigo o [D]caminho`.

@@ -34,9 +34,23 @@ def _contexto(encontro):
         "ativo": estado["ativo"],
         "louvor": estado.get("louvor"),
         "letra_publica": estado.get("letra_publica", ""),
+        "numero_louvor": estado.get("numero_louvor"),
         "numero_parte": estado.get("numero_parte"),
         "total_partes": estado.get("total_partes"),
     }
+
+
+def _sequencia_publica(encontro):
+    """
+    Letra (sem cifras) de todas as partes da sequência, para o modo
+    "Navegar sozinho". Só leitura: navegar no celular não muda o encontro.
+    """
+    sequencia = []
+    for item in encontro.itens_ordenados():
+        louvor = item.louvor
+        partes = [louvor.parte_publica(i) for i in range(louvor.total_partes)]
+        sequencia.append({"ordem": item.ordem, "titulo": louvor.titulo, "partes": partes or [""]})
+    return sequencia
 
 
 @login_not_required
@@ -44,7 +58,8 @@ def _contexto(encontro):
 @never_cache
 def publico(request, codigo):
     encontro = get_object_or_404(Encontro, codigo_publico=codigo)
-    return render(request, "louvores/publico.html", _contexto(encontro))
+    contexto = {**_contexto(encontro), "sequencia": _sequencia_publica(encontro)}
+    return render(request, "louvores/publico.html", contexto)
 
 
 @login_not_required
