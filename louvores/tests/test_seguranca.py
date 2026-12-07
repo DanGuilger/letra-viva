@@ -113,6 +113,14 @@ class AutenticacaoTests(BaseTestCase):
         resposta = self.client.post(reverse("entrar"), {"username": "ana", "password": SENHA})
         self.assertRedirects(resposta, reverse("painel"))
 
+    def test_login_aceita_um_envio_so(self):
+        # Cliques repetidos em "Entrar" saturavam a CPU do plano gratuito com hashes de
+        # senha e derrubavam o health check (502); o formulário trava após o primeiro envio.
+        resposta = self.client.get(reverse("entrar"))
+        self.assertContains(resposta, "data-envio-unico")
+        self.assertContains(resposta, 'data-texto-enviando="Entrando…"')
+        self.assertContains(resposta, "js/app.js")
+
     def test_login_invalido_mostra_mensagem_generica(self):
         resposta = self.client.post(reverse("entrar"), {"username": "ninguem", "password": "x"})
         self.assertContains(resposta, "Usuário ou senha inválidos.")

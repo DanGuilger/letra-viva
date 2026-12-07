@@ -16,12 +16,12 @@
       {% include "componentes/_alerta.html" with tipo="erro" texto=erro %}
       {% endfor %}
 
-      <form method="post" novalidate>
+      <form method="post" novalidate data-envio-unico>
         {% csrf_token %}
         <input type="hidden" name="next" value="{{ next }}">
         {% include "louvores/_campo.html" with campo=form.username %}
         {% include "louvores/_campo.html" with campo=form.password %}
-        <button type="submit" class="btn btn-primario w-100">Entrar</button>
+        <button type="submit" class="btn btn-primario w-100" data-texto-enviando="Entrando…">Entrar</button>
       </form>
     </div>
   </div>
