@@ -211,10 +211,18 @@ Exemplo de comandos para produção:
 python manage.py collectstatic --noinput
 python manage.py migrate
 python manage.py createcachetable   # tabela do cache do bloqueio de login
-gunicorn config.wsgi --workers 3
+gunicorn config.wsgi --config gunicorn.conf.py
 ```
 
 O `createcachetable` precisa rodar depois do `migrate` em toda implantação nova. Sem a tabela, o login falha em produção.
+
+### Carga no plano gratuito do Render
+
+O `gunicorn.conf.py` usa workers com threads (`gthread`, 2 processos × 8 threads). Com workers síncronos, poucos pedidos lentos ocupavam todos os processos (cada pedido espera o banco, e cada login gasta ~3 s de CPU). O `/saude/`, que o Render consulta com limite de 5 s, ficava na fila, e o Render tirava o serviço do ar (502). Com threads, o `/saude/` continua respondendo enquanto há logins e polling em andamento.
+
+- **`/saude/`:** faz só um `SELECT 1`, com `connect_timeout` de 3 s. O cabeçalho `Server-Timing: db;dur=…` mostra a ida e volta até o banco.
+- **Modo público:** o fragmento da letra fica 1,5 s em cache na memória de cada processo. Muitos celulares geram cerca de uma consulta ao banco por ciclo, não uma por celular, e o servidor continua respondendo 204 quando nada mudou.
+- **Ajuste sem deploy:** as variáveis `GUNICORN_WORKERS` e `GUNICORN_THREADS` mudam os valores do `gunicorn.conf.py`.
 
 ## Acessibilidade
 
