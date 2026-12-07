@@ -3,9 +3,12 @@
 from io import BytesIO
 
 import qrcode
+from django.conf import settings
 from django.contrib.auth.decorators import login_not_required
+from django.core.cache import caches
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, render
+from django.template.loader import render_to_string
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
@@ -66,13 +69,30 @@ def publico(request, codigo):
 @require_GET
 @never_cache
 def publico_letra(request, codigo):
-    """Fragmento HTMX com só a letra da parte atual (HTML mínimo)."""
-    encontro = get_object_or_404(Encontro, codigo_publico=codigo)
-    contexto = _contexto(encontro)
-    if request.GET.get("v") == contexto["versao"]:
+    """
+    Fragmento HTMX com só a letra da parte atual (HTML mínimo).
+
+    Todos os celulares de um encontro pedem o mesmo fragmento a cada 2 s, então
+    ele fica 1,5 s em cache por processo: o banco é consultado uma vez por ciclo,
+    não uma vez por celular. Continua respondendo 204 quando nada mudou.
+    """
+    versao, status, html = _fragmento_em_cache(codigo)
+    if request.GET.get("v") == versao:
         return HttpResponse(status=204)  # nada mudou: o HTMX não troca o conteúdo
-    status = HTMX_PARAR_POLLING if encontro.encerrado else 200
-    return render(request, "louvores/_letra_publica.html", contexto, status=status)
+    return HttpResponse(html, status=status)
+
+
+def _fragmento_em_cache(codigo):
+    cache = caches["publico"]
+    chave = f"fragmento:{codigo}"
+    dados = cache.get(chave)
+    if dados is None:
+        encontro = get_object_or_404(Encontro, codigo_publico=codigo)  # 404 não entra no cache
+        contexto = _contexto(encontro)
+        status = HTMX_PARAR_POLLING if encontro.encerrado else 200
+        dados = (contexto["versao"], status, render_to_string("louvores/_letra_publica.html", contexto))
+        cache.set(chave, dados, settings.PUBLICO_CACHE_SEGUNDOS)
+    return dados
 
 
 def encontro_qrcode(request, pk):

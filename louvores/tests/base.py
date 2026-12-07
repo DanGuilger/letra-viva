@@ -4,7 +4,7 @@ from pathlib import Path
 
 from django.conf import settings
 from django.contrib.auth.models import User
-from django.core.cache import cache
+from django.core.cache import cache, caches
 from django.test import TestCase
 
 SENHA = "senha-forte-123"
@@ -15,6 +15,7 @@ PDF_EXEMPLO_INDICE = Path(settings.BASE_DIR) / "docs" / "exemplo_repertorio_indi
 class BaseTestCase(TestCase):
     def setUp(self):
         cache.clear()
+        caches["publico"].clear()
         self.usuario = User.objects.create_user("ana", password=SENHA, first_name="Ana")
 
     def entrar(self):

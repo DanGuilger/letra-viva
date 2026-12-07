@@ -1,6 +1,9 @@
 """Encontros: sequência, modo músico, modo público e duplicação."""
 
 import datetime
+import re
+import time
+from unittest import mock
 
 from django.db import IntegrityError, transaction
 from django.urls import reverse
@@ -192,6 +195,58 @@ class PublicoTests(BaseTestCase):
         resposta = self.client.get(reverse("encontro_qrcode", args=[self.encontro.pk]))
         self.assertEqual(resposta["Content-Type"], "image/png")
         self.assertTrue(resposta.content.startswith(b"\x89PNG"))
+
+
+class FragmentoEmCacheTests(BaseTestCase):
+    """40 celulares pedindo a letra a cada 2 s não podem virar 40 consultas por ciclo."""
+
+    def setUp(self):
+        super().setUp()
+        self.encontro = Encontro.objects.create(data=datetime.date(2026, 12, 13), criado_por=self.usuario)
+        self.louvor = Louvor.objects.create(
+            titulo="Caminho de Luz", conteudo="[G]Sigo o [D]caminho de luz\n\n[C]Segunda parte\n\n[D]Terceira"
+        )
+        servicos.adicionar_item(self.encontro, self.louvor)
+        self.encontro.iniciar()
+        self.url_letra = reverse("publico_letra", args=[self.encontro.codigo_publico])
+
+    def versao(self, resposta):
+        return re.search(r'"v": "([^"]+)"', resposta.content.decode()).group(1)
+
+    def test_celulares_seguintes_nao_consultam_o_banco(self):
+        versao = self.versao(self.client.get(self.url_letra))
+        with self.assertNumQueries(0):
+            for _ in range(40):
+                self.assertEqual(self.client.get(self.url_letra, {"v": versao}).status_code, 204)
+            self.assertContains(self.client.get(self.url_letra), "Sigo o caminho de luz")
+
+    def test_avancar_aparece_na_hora_no_mesmo_processo(self):
+        versao = self.versao(self.client.get(self.url_letra))
+        self.entrar()
+        self.client.post(reverse("encontro_avancar", args=[self.encontro.pk]))
+        resposta = self.client.get(self.url_letra, {"v": versao})
+        self.assertEqual(resposta.status_code, 200)
+        self.assertContains(resposta, "Segunda parte")
+
+    def test_mudanca_de_outro_processo_aparece_quando_o_cache_expira(self):
+        versao = self.versao(self.client.get(self.url_letra))
+        # Outro processo grava sem passar pelos sinais deste: o cache local fica velho...
+        Encontro.objects.filter(pk=self.encontro.pk).update(parte_atual=1)
+        self.assertEqual(self.client.get(self.url_letra, {"v": versao}).status_code, 204)
+        # ...só até expirar (1,5 s).
+        daqui_a_2s = time.time() + 2
+        with mock.patch("django.core.cache.backends.locmem.time.time", return_value=daqui_a_2s):
+            resposta = self.client.get(self.url_letra, {"v": versao})
+        self.assertEqual(resposta.status_code, 200)
+        self.assertContains(resposta, "Segunda parte")
+
+    def test_encontro_encerrado_continua_parando_o_polling(self):
+        self.client.get(self.url_letra)
+        self.encontro.encerrar()
+        self.assertEqual(self.client.get(self.url_letra).status_code, 286)
+
+    def test_codigo_inexistente_continua_404(self):
+        self.assertEqual(self.client.get(reverse("publico_letra", args=["nao-existe"])).status_code, 404)
 
 
 class DuplicarTests(BaseTestCase):

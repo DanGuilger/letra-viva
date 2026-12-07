@@ -168,6 +168,16 @@ else:
         }
     }
 
+# Cache em memória de cada processo, só para o fragmento da letra do modo
+# público (1,5 s): 40 celulares consultando a cada 2 s viram ~1 consulta ao
+# banco por processo a cada ciclo. Não precisa ser compartilhado: no pior caso
+# um processo mostra a parte anterior por 1,5 s a mais.
+CACHES["publico"] = {
+    "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+    "LOCATION": "letraviva-publico",
+}
+PUBLICO_CACHE_SEGUNDOS = 1.5
+
 # Sessão e cookies
 SESSION_COOKIE_AGE = 8 * 60 * 60  # 8 horas de inatividade
 SESSION_SAVE_EVERY_REQUEST = True
