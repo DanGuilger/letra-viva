@@ -218,10 +218,13 @@ O `createcachetable` precisa rodar depois do `migrate` em toda implantação nov
 
 ### Carga no plano gratuito do Render
 
+Teste de carga em produção (40 celulares no modo público, 2 rajadas de 4 logins e avanços de letra por 2 minutos): antes, 81% dos pedidos do modo público deram 502; depois, nenhum erro, com o `/saude/` respondendo em no máximo 2,6 s.
+
 O `gunicorn.conf.py` usa workers com threads (`gthread`, 2 processos × 8 threads). Com workers síncronos, poucos pedidos lentos ocupavam todos os processos (cada pedido espera o banco, e cada login gasta ~3 s de CPU). O `/saude/`, que o Render consulta com limite de 5 s, ficava na fila, e o Render tirava o serviço do ar (502). Com threads, o `/saude/` continua respondendo enquanto há logins e polling em andamento.
 
 - **`/saude/`:** faz só um `SELECT 1`, com `connect_timeout` de 3 s. O cabeçalho `Server-Timing: db;dur=…` mostra a ida e volta até o banco.
 - **Modo público:** o fragmento da letra fica 1,5 s em cache na memória de cada processo. Muitos celulares geram cerca de uma consulta ao banco por ciclo, não uma por celular, e o servidor continua respondendo 204 quando nada mudou.
+- **Login:** o hash da senha continua o PBKDF2 do Django (mesmo formato e mesmas iterações), mas roda numa thread própria com prioridade mínima de CPU (`nice 19`), um hash por vez em cada processo (`louvores/senhas.py`). Com vários músicos entrando juntos, o login demora mais, mas o `/saude/` e o modo público continuam rápidos.
 - **Ajuste sem deploy:** as variáveis `GUNICORN_WORKERS` e `GUNICORN_THREADS` mudam os valores do `gunicorn.conf.py`.
 
 ## Acessibilidade
