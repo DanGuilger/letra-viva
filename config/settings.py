@@ -95,6 +95,10 @@ DATABASES = {
         conn_max_age=600,
     )
 }
+if DATABASES["default"]["ENGINE"] == "django.db.backends.postgresql":
+    # Sem isto, uma conexão travada com o banco segura a thread por minutos.
+    # Curto o bastante para o /saude/ responder dentro dos 5 s do Render.
+    DATABASES["default"].setdefault("OPTIONS", {})["connect_timeout"] = 3
 
 
 AUTH_PASSWORD_VALIDATORS = [

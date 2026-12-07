@@ -52,3 +52,20 @@ jobs:
 
       - name: Relatório de cobertura
         run: python -m coverage report
+
+      # Sobe o Gunicorn com a configuração de produção (gthread) e consulta o
+      # /saude/, como o Render faz: pega erro de configuração antes do deploy.
+      - name: Gunicorn com a configuração de produção
+        env:
+          PORT: "8000"
+        run: |
+          gunicorn config.wsgi --config gunicorn.conf.py --check-config
+          gunicorn config.wsgi --config gunicorn.conf.py > gunicorn.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:8000/saude/ > saude.json 2>/dev/null && break
+            sleep 1
+          done
+          cat gunicorn.log
+          grep -q '"ok"' saude.json
+          grep -q "Using worker: gthread" gunicorn.log
+          kill %1
