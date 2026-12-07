@@ -179,6 +179,8 @@ X_FRAME_OPTIONS = "DENY"
 # Endurecimento de produção (DEBUG=False)
 if not DEBUG:
     SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", True)
+    # O health check da plataforma pode chegar por HTTP interno, sem redirecionar.
+    SECURE_REDIRECT_EXEMPT = [r"^saude/$"]
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_HSTS_SECONDS = int(os.environ.get("SECURE_HSTS_SECONDS", "31536000"))

@@ -1,10 +1,11 @@
 from django.contrib.auth.views import LogoutView
 from django.urls import path
 
-from .views import auth, encontros, exibicao, louvores, painel, publico
+from .views import auth, encontros, exibicao, louvores, painel, publico, saude
 
 urlpatterns = [
     path("", painel.painel, name="painel"),
+    path("saude/", saude.saude, name="saude"),
     path("entrar/", auth.EntrarView.as_view(), name="entrar"),
     path("sair/", LogoutView.as_view(), name="sair"),
     # Louvores
